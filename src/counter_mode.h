@@ -23,6 +23,7 @@ public:
 
 private:
     unsigned int counter = 0;
+    uint16_t lastDay = 0;
     SettingsMode *settingsMode = nullptr;
     HistoryMode *historyMode = nullptr;
 };

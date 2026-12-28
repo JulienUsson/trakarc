@@ -34,6 +34,7 @@ public:
     unsigned int getMinScore() const;
     uint16_t getArrowColor(unsigned int score) const;
     unsigned int getSessionEnds() const;
+    unsigned int getDistance() const;
     unsigned int getEndSize() const { return endSize; }
     bool isLeftHanded() const { return leftHanded; }
     uint8_t getBrightness() const;
@@ -46,6 +47,7 @@ private:
         END_SIZE_ITEM = 0,
         SESSION_ITEM,
         TARGET_TYPE_ITEM,
+        DISTANCE_ITEM,
         BRIGHTNESS_ITEM,
         SCREEN_TIMEOUT_ITEM,
         HAND_ITEM,
@@ -58,6 +60,7 @@ private:
     TargetType targetType = TARGET_CLASSIQUE;
     unsigned int endSize = 6;
     unsigned int sessionLevel = 0;
+    unsigned int distanceLevel = 0;
     unsigned int brightnessLevel = 2;
     unsigned int screenTimeoutLevel = 0;
     bool leftHanded = false;
@@ -65,6 +68,6 @@ private:
     CounterMode *counterMode = nullptr;
     ScoreMode *scoreMode = nullptr;
 
-    static int itemY(MenuItem item) { return 27 + item * 25; }
+    static int itemY(MenuItem item) { return 27 + item * 22; }
     void drawMenuItem(MenuItem item, const char *label, const String &value);
 };

@@ -1,6 +1,8 @@
 #include "history_mode.h"
+#include "calendar.h"
 #include "settings_mode.h"
 #include "ui.h"
+#include <algorithm>
 
 template <typename T>
 static void append(T *entries, unsigned int &count, unsigned int capacity, const T &entry)
@@ -37,27 +39,63 @@ void HistoryMode::load()
 {
     Preferences prefs;
     prefs.begin("history", true);
-    sessionCount = loadEntries(prefs, "sessions", sessions);
-    countCount = loadEntries(prefs, "counts", counts);
-    loadEntries(prefs, "records", records);
+    sessionCount = loadEntries(prefs, "scores", sessions);
+    countCount = loadEntries(prefs, "tallies", counts);
+    recordCount = loadEntries(prefs, "bests", records);
+    loadUndated(prefs);
     totalArrows = prefs.getUInt("total", 0);
     prefs.end();
+}
+
+void HistoryMode::loadUndated(Preferences &prefs)
+{
+    uint16_t scores[MAX_ENTRIES][4];
+    uint16_t bests[8][4];
+    uint16_t tallies[MAX_ENTRIES][2];
+    const auto convert = [](const uint16_t *old) {
+        return Session{old[0], old[1], old[2], 0, (uint8_t)old[3], 0};
+    };
+    const unsigned int oldSessions = loadEntries(prefs, "sessions", scores);
+    for (unsigned int i = 0; i < oldSessions; i++)
+    {
+        sessions[sessionCount++] = convert(scores[i]);
+    }
+    const unsigned int oldRecords = loadEntries(prefs, "records", bests);
+    for (unsigned int i = 0; i < oldRecords; i++)
+    {
+        if (bests[i][2] > 0)
+        {
+            records[recordCount++] = convert(bests[i]);
+        }
+    }
+    const unsigned int oldCounts = loadEntries(prefs, "counts", tallies);
+    for (unsigned int i = 0; i < oldCounts; i++)
+    {
+        counts[countCount++] = Count{tallies[i][0], tallies[i][1], 0};
+    }
 }
 
 void HistoryMode::save()
 {
     Preferences prefs;
     prefs.begin("history", false);
-    saveEntries(prefs, "sessions", sessions, sessionCount);
-    saveEntries(prefs, "counts", counts, countCount);
-    saveEntries(prefs, "records", records, TARGETS);
+    saveEntries(prefs, "scores", sessions, sessionCount);
+    saveEntries(prefs, "tallies", counts, countCount);
+    saveEntries(prefs, "bests", records, recordCount);
+    for (const char *key : {"sessions", "counts", "records"})
+    {
+        if (prefs.isKey(key))
+        {
+            prefs.remove(key);
+        }
+    }
     prefs.putUInt("total", totalArrows);
     prefs.end();
 }
 
 bool HistoryMode::isBetter(const Session &a, const Session &b)
 {
-    return b.arrows == 0 || (uint32_t)a.score * b.arrows > (uint32_t)b.score * a.arrows;
+    return (uint32_t)a.score * b.arrows > (uint32_t)b.score * a.arrows;
 }
 
 String HistoryMode::average(const Session &session)
@@ -66,52 +104,92 @@ String HistoryMode::average(const Session &session)
                                                               : formatAverage(session.score, session.arrows);
 }
 
-void HistoryMode::addCount(unsigned int arrows)
+void HistoryMode::addCount(unsigned int arrows, uint16_t day)
 {
     if (arrows < settingsMode->getEndSize())
     {
         return;
     }
     const uint16_t number = countCount == 0 ? 1 : counts[countCount - 1].number + 1;
-    append(counts, countCount, MAX_ENTRIES, Count{number, (uint16_t)arrows});
+    append(counts, countCount, MAX_ENTRIES, Count{number, (uint16_t)arrows, day});
     totalArrows += arrows;
     save();
 }
 
-void HistoryMode::addScore(unsigned int score, unsigned int arrows)
+void HistoryMode::addScore(unsigned int score, unsigned int arrows, uint16_t day)
 {
     if (arrows < settingsMode->getEndSize())
     {
         return;
     }
-    const uint16_t target = settingsMode->getTargetType();
-    uint16_t number = records[target].number;
+    Session session = {0, (uint16_t)score, (uint16_t)arrows, day, (uint8_t)settingsMode->getTargetType(),
+                       (uint8_t)settingsMode->getDistance()};
+    Session *record = const_cast<Session *>(findRecord(pageOf(session)));
+    uint16_t number = record ? record->number : 0;
     for (unsigned int i = 0; i < sessionCount; i++)
     {
-        if (sessions[i].target == target && sessions[i].number > number)
+        if (pageOf(sessions[i]) == pageOf(session) && sessions[i].number > number)
         {
             number = sessions[i].number;
         }
     }
-    const Session session = {(uint16_t)(number + 1), (uint16_t)score, (uint16_t)arrows, target};
+    session.number = number + 1;
     append(sessions, sessionCount, MAX_ENTRIES, session);
-    if (arrows >= RECORD_MIN_ARROWS && isBetter(session, records[target]))
+    if (arrows >= RECORD_MIN_ARROWS)
     {
-        records[target] = session;
+        if (!record)
+        {
+            append(records, recordCount, MAX_RECORDS, session);
+        }
+        else if (isBetter(session, *record))
+        {
+            *record = session;
+        }
     }
     save();
 }
 
-unsigned int HistoryMode::entryCount(int target) const
+const HistoryMode::Session *HistoryMode::findRecord(int wantedPage) const
 {
-    if (target == COUNTS_PAGE)
+    for (unsigned int i = 0; i < recordCount; i++)
+    {
+        if (pageOf(records[i]) == wantedPage)
+        {
+            return &records[i];
+        }
+    }
+    return nullptr;
+}
+
+int HistoryMode::nextPage() const
+{
+    int next = COUNTS_PAGE;
+    for (unsigned int i = 0; i < sessionCount; i++)
+    {
+        const int candidate = pageOf(sessions[i]);
+        if (candidate > page && (next == COUNTS_PAGE || candidate < next))
+        {
+            next = candidate;
+        }
+    }
+    return next;
+}
+
+String HistoryMode::entryLabel(uint16_t number, uint16_t day)
+{
+    return day ? formatDay(day) : String("#") + number;
+}
+
+unsigned int HistoryMode::entryCount(int wantedPage) const
+{
+    if (wantedPage == COUNTS_PAGE)
     {
         return countCount;
     }
     unsigned int count = 0;
     for (unsigned int i = 0; i < sessionCount; i++)
     {
-        count += sessions[i].target == target;
+        count += pageOf(sessions[i]) == wantedPage;
     }
     return count;
 }
@@ -125,16 +203,9 @@ void HistoryMode::clearPage()
     }
     else
     {
-        unsigned int kept = 0;
-        for (unsigned int i = 0; i < sessionCount; i++)
-        {
-            if (sessions[i].target != page)
-            {
-                sessions[kept++] = sessions[i];
-            }
-        }
-        sessionCount = kept;
-        records[page] = {};
+        const auto onPage = [this](const Session &session) { return pageOf(session) == page; };
+        sessionCount = std::remove_if(sessions, sessions + sessionCount, onPage) - sessions;
+        recordCount = std::remove_if(records, records + recordCount, onPage) - records;
     }
     save();
 }
@@ -151,20 +222,22 @@ void HistoryMode::drawCounts() const
     for (unsigned int row = 0; row < ROWS && firstRow + row < countCount; row++)
     {
         const Count &count = counts[countCount - 1 - firstRow - row];
-        drawText(String("#") + count.number, 12, rowY(row), Font::Small, COLOR_MUTED, middle_left);
+        drawText(entryLabel(count.number, count.day), 12, rowY(row), Font::Small, COLOR_MUTED, middle_left);
         drawText(String(count.arrows), SCREEN_WIDTH - 12, rowY(row), Font::Small, COLOR_TEXT, middle_right);
     }
 }
 
 void HistoryMode::drawSessions() const
 {
-    const Session &record = records[page];
-    drawSummary("Record", record.arrows ? average(record) : String("-"));
+    const Session *record = findRecord(page);
+    const unsigned int distance = page & 255;
+    const String label = distance ? String("Record ") + distance + " m" : String("Record");
+    drawSummary(label.c_str(), record ? average(*record) : String("-"));
     unsigned int index = 0;
     for (unsigned int i = sessionCount; i > 0; i--)
     {
         const Session &session = sessions[i - 1];
-        if (session.target != page || index++ < firstRow)
+        if (pageOf(session) != page || index++ < firstRow)
         {
             continue;
         }
@@ -173,9 +246,9 @@ void HistoryMode::drawSessions() const
         {
             break;
         }
-        const uint16_t color = record.arrows && session.number == record.number ? COLOR_GREEN : COLOR_TEXT;
-        drawText(String("#") + session.number, 12, rowY(row), Font::Small, COLOR_MUTED, middle_left, 36);
-        drawText(String(session.score), 78, rowY(row), Font::Small, color, middle_right, 34);
+        const uint16_t color = record && session.number == record->number ? COLOR_GREEN : COLOR_TEXT;
+        drawText(entryLabel(session.number, session.day), 12, rowY(row), Font::Small, COLOR_MUTED, middle_left, 40);
+        drawText(String(session.score), 83, rowY(row), Font::Small, color, middle_right, 34);
         drawText(average(session), SCREEN_WIDTH - 12, rowY(row), Font::Small, color, middle_right, 36);
     }
 }
@@ -183,7 +256,7 @@ void HistoryMode::drawSessions() const
 void HistoryMode::draw()
 {
     const char *label =
-        page == COUNTS_PAGE ? "Comptages" : SettingsMode::getTargetTypeLabel((SettingsMode::TargetType)page);
+        page == COUNTS_PAGE ? "Comptages" : SettingsMode::getTargetTypeLabel((SettingsMode::TargetType)(page >> 8));
     if (confirmClear)
     {
         drawCentered(label, 64, Font::Small, COLOR_MUTED);
@@ -223,10 +296,7 @@ bool HistoryMode::onPrimaryPress()
         return true;
     }
     firstRow = 0;
-    do
-    {
-        page = page + 1 == SettingsMode::TARGET_TYPE_COUNT ? COUNTS_PAGE : page + 1;
-    } while (page != COUNTS_PAGE && entryCount(page) == 0);
+    page = nextPage();
     return true;
 }
 
