@@ -25,22 +25,15 @@ static bool cancelRequested()
     return digitalRead(FRONT_BUTTON_PIN) == LOW;
 }
 
-static void showStatus(const char *title, const char *detail, uint16_t color = WHITE)
-{
-    M5.Lcd.fillScreen(BLACK);
-    drawCentered(title, 100, &fonts::FreeSansBold12pt7b, 1, color);
-    drawCentered(detail, 135, &fonts::Font2, 1, SILVER);
-}
-
 static void showResult(const char *title, const char *detail, uint16_t color)
 {
-    showStatus(title, detail, color);
+    drawStatus(title, detail, color);
     delay(3000);
 }
 
 static bool connectSaved()
 {
-    showStatus("Wi-Fi...", "Pouce : annuler");
+    drawStatus("Wi-Fi...", "Milieu : annuler");
     WiFi.begin();
     const unsigned long start = millis();
     while (millis() - start < CONNECT_TIMEOUT_MS && !cancelRequested())
@@ -62,13 +55,15 @@ static bool connectPortal()
     manager.setConnectTimeout(CONNECT_TIMEOUT_MS / 1000);
     manager.startConfigPortal(PORTAL_SSID, password.c_str());
 
-    M5.Lcd.fillScreen(WHITE);
-    M5.Lcd.qrcode((String("WIFI:T:WPA;S:") + PORTAL_SSID + ";P:" + password + ";;").c_str(), 7, 8, 121, 3);
-    drawCentered("Scanner avec", 145, &fonts::Font2, 1, BLACK);
-    drawCentered("le telephone", 161, &fonts::Font2, 1, BLACK);
-    drawCentered(PORTAL_SSID, 185, &fonts::Font2, 1, BLACK);
-    drawCentered(password, 201, &fonts::Font2, 1, BLACK);
-    drawCentered("Pouce : annuler", 225, &fonts::Font2, 1, DARKGREY);
+    {
+        Frame frame(WHITE);
+        gfx().qrcode((String("WIFI:T:WPA;S:") + PORTAL_SSID + ";P:" + password + ";;").c_str(), 7, 8, 121, 3);
+        drawCentered("Scanner avec", 145, Font::Small, COLOR_BACKGROUND);
+        drawCentered("le téléphone", 163, Font::Small, COLOR_BACKGROUND);
+        drawCentered(PORTAL_SSID, 187, Font::Small, COLOR_DARK_RING);
+        drawCentered(password, 204, Font::Small, COLOR_DARK_RING);
+        drawCentered("Milieu : annuler", 227, Font::Small, COLOR_DARK_RING);
+    }
 
     const unsigned long start = millis();
     while (millis() - start < PORTAL_TIMEOUT_MS && !cancelRequested())
@@ -133,8 +128,8 @@ static bool install(const String &version)
     esp_https_ota_config_t config = {};
     config.http_config = &http;
 
-    showStatus(version.c_str(), "Ne pas eteindre");
-    M5.Lcd.drawRect(12, 160, SCREEN_WIDTH - 24, 12, WHITE);
+    drawStatus(version.c_str(), "Ne pas éteindre");
+    M5.Lcd.fillRect(12, 190, SCREEN_WIDTH - 24, 8, COLOR_SURFACE);
 
     esp_https_ota_handle_t handle = nullptr;
     if (esp_https_ota_begin(&config, &handle) != ESP_OK)
@@ -147,8 +142,8 @@ static bool install(const String &version)
     {
         if (size > 0)
         {
-            const int width = (int64_t)esp_https_ota_get_image_len_read(handle) * (SCREEN_WIDTH - 28) / size;
-            M5.Lcd.fillRect(14, 162, width, 8, GREEN);
+            const int width = (int64_t)esp_https_ota_get_image_len_read(handle) * (SCREEN_WIDTH - 24) / size;
+            M5.Lcd.fillRect(12, 190, width, 8, COLOR_GREEN);
         }
     }
     if (error != ESP_OK || !esp_https_ota_is_complete_data_received(handle))
@@ -164,34 +159,34 @@ static void updateOverWifi()
     WiFi.mode(WIFI_STA);
     if (!connectSaved() && (cancelRequested() || !connectPortal()))
     {
-        showResult("Annule", "Wi-Fi non connecte", ORANGE);
+        showResult("Annulé", "Wi-Fi non connecté", COLOR_ORANGE);
         return;
     }
 
-    showStatus("Recherche...", firmwareVersion());
+    drawStatus("Recherche...", firmwareVersion());
     String latest;
     String errorDetail;
     if (!fetchLatestVersion(latest, errorDetail))
     {
-        showResult("Erreur GitHub", errorDetail.c_str(), RED);
+        showResult("Erreur GitHub", errorDetail.c_str(), COLOR_RED);
         return;
     }
     if (latest.isEmpty())
     {
-        showResult("Rien", "Aucune version publiee", ORANGE);
+        showResult("Rien", "Aucune version publiée", COLOR_ORANGE);
         return;
     }
     if (latest == firmwareVersion())
     {
-        showResult("A jour", firmwareVersion(), GREEN);
+        showResult("À jour", firmwareVersion(), COLOR_GREEN);
         return;
     }
     if (!install(latest))
     {
-        showResult("Echec", "Version inchangee", RED);
+        showResult("Échec", "Version inchangée", COLOR_RED);
         return;
     }
-    showResult("Installe", latest.c_str(), GREEN);
+    showResult("Installé", latest.c_str(), COLOR_GREEN);
     ESP.restart();
 }
 
@@ -199,7 +194,7 @@ void runUpdate()
 {
     if (M5.Power.getBatteryLevel() < MIN_BATTERY_LEVEL && M5.Power.isCharging() != M5.Power.is_charging)
     {
-        showResult("Batterie", "Brancher l'USB", ORANGE);
+        showResult("Batterie", "Brancher l'USB", COLOR_ORANGE);
         return;
     }
     updateOverWifi();

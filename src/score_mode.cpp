@@ -9,13 +9,7 @@ void ScoreMode::setSettingsMode(SettingsMode *settings)
 
 const char *ScoreMode::name() const
 {
-    static String name;
-    name = "Score ";
-    if (settingsMode)
-    {
-        name += settingsMode->getTargetTypeLabel();
-    }
-    return name.c_str();
+    return settingsMode->getTargetTypeLabel();
 }
 
 void ScoreMode::load()
@@ -40,17 +34,27 @@ void ScoreMode::draw()
 {
     if (arrowInProgress)
     {
-        String arrow = currentArrow == 0 ? String("X") : String(currentArrow);
-        drawCentered(arrow, 80, &fonts::FreeSansBold24pt7b, 2, settingsMode->getArrowColor(currentArrow));
+        const String arrow = currentArrow == 0 && !settingsMode->isHitOrMiss() ? String("X") : String(currentArrow);
+        drawArrowDisc(arrow, 88, 54, settingsMode->getArrowColor(currentArrow));
+        drawCentered(String("Total ") + totalScore, 170, Font::Title, COLOR_TEXT);
+        drawCentered("Côté : valider", 202, Font::Small, COLOR_MUTED);
+        return;
     }
 
-    drawCentered("Total", 140, &fonts::Font2, 1, SILVER);
-    drawCentered(String(totalScore), 173, &fonts::FreeSansBold24pt7b, 1, WHITE);
+    if (settingsMode->isHitOrMiss())
+    {
+        drawCentered(String(totalScore), 84, Font::Huge, COLOR_TEXT);
+        drawCentered(totalScore > 1 ? "touchées" : "touchée", 134, Font::Small, COLOR_MUTED);
+        drawBar(162, totalScore, arrowCount, COLOR_GREEN);
+        drawCentered(String("sur ") + arrowCount, 194, Font::Title, COLOR_TEXT);
+        return;
+    }
 
-    M5.Lcd.setFont(&fonts::Font2);
-    M5.Lcd.setTextSize(1);
-    M5.Lcd.setTextColor(SILVER);
-    M5.Lcd.drawString((String("Fleches: ") + arrowCount).c_str(), 5, SCREEN_HEIGHT - 20);
+    const unsigned int average = arrowCount == 0 ? 0 : (totalScore * 10 + arrowCount / 2) / arrowCount;
+    drawCentered(String(totalScore), 84, Font::Huge, COLOR_TEXT);
+    drawCentered(totalScore > 1 ? "points" : "point", 134, Font::Small, COLOR_MUTED);
+    drawStat(8, "flèches", String(arrowCount));
+    drawStat(70, "moyenne", String(average / 10) + "," + (average % 10));
 }
 
 bool ScoreMode::onPrimaryPress()
@@ -100,7 +104,7 @@ bool ScoreMode::onSecondaryPress()
 
 bool ScoreMode::onSecondaryLongPress()
 {
-    if (!arrowInProgress && totalScore > 0)
+    if (!arrowInProgress && arrowCount > 0)
     {
         reset();
         return true;

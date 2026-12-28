@@ -5,6 +5,7 @@
 #include "settings_mode.h"
 #include "keys.h"
 #include "ui.h"
+#include "update.h"
 #include "Arduino.h"
 
 const unsigned long DIM_TIMEOUT_MS = 3000;
@@ -31,16 +32,18 @@ bool checkStartupReset();
 
 void drawScreen()
 {
-    M5.Lcd.fillScreen(BLACK);
-    drawHeader(modes[currentModeIndex]->name(), modes[currentModeIndex]->key());
+    Frame frame;
+    drawHeader(modes[currentModeIndex]->name());
     modes[currentModeIndex]->draw();
     drawBattery(M5.Power.getBatteryLevel(), M5.Power.isCharging() == M5.Power.is_charging);
+    drawPages(currentModeIndex, MODE_COUNT);
 }
 
 void setup()
 {
     auto cfg = M5.config();
     M5.begin(cfg);
+    setupUi();
     secondaryKey.setHoldThresh(RESET_HOLD_MS);
     modeKey.setHoldThresh(POWER_OFF_HOLD_MS);
 
@@ -57,7 +60,7 @@ void setup()
 
     M5.Lcd.setRotation(0);
     M5.Display.setBrightness(settingsMode.getBrightness());
-    drawMessage("Trakarc", WHITE);
+    drawStatus("Trakarc", firmwareVersion());
     delay(500);
 
     if (checkStartupReset())
@@ -157,7 +160,7 @@ void loop()
 
     if (modeKey.wasHold())
     {
-        drawMessage("Bye!", WHITE);
+        drawStatus("À bientôt", "");
         delay(500);
         M5.Power.powerOff();
     }
@@ -201,7 +204,7 @@ bool checkStartupReset()
         return false;
     }
 
-    drawMessage("Reinitialiser?", RED);
+    drawStatus("Tout effacer ?", "Maintenir appuyé", COLOR_RED);
 
     unsigned long start = millis();
     while (millis() - start < 1000)
@@ -213,7 +216,7 @@ bool checkStartupReset()
         delay(10);
     }
 
-    drawMessage("Reinitialise!", GREEN);
+    drawStatus("Effacé", "", COLOR_GREEN);
     delay(300);
 
     return true;

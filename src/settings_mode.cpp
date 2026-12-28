@@ -9,13 +9,15 @@ const char *SettingsMode::getTargetTypeLabel(TargetType type)
     switch (type)
     {
     case TARGET_CLASSIQUE:
-        return "classique";
+        return "Classique";
     case TARGET_TRISPOT:
-        return "trispot";
+        return "Trispot";
     case TARGET_FIELD:
-        return "campagne";
+        return "Campagne";
+    case TARGET_HIT_OR_MISS:
+        return "Tout ou rien";
     default:
-        return "inconnu";
+        return "Inconnu";
     }
 }
 
@@ -33,6 +35,8 @@ unsigned int SettingsMode::getMaxScore() const
         return 10;
     case TARGET_FIELD:
         return 6;
+    case TARGET_HIT_OR_MISS:
+        return 1;
     default:
         return 10;
     }
@@ -56,26 +60,28 @@ uint16_t SettingsMode::getArrowColor(unsigned int score) const
 {
     switch (targetType)
     {
+    case TARGET_HIT_OR_MISS:
+        return score ? COLOR_GREEN : COLOR_RED;
     case TARGET_FIELD:
         if (score >= 5)
-            return YELLOW;
+            return COLOR_ACCENT;
         else if (score >= 1)
-            return DARKGREY;
+            return COLOR_DARK_RING;
         else
-            return LIGHTGREY;
+            return COLOR_SURFACE;
     default:
         if (score >= 9)
-            return YELLOW;
+            return COLOR_ACCENT;
         else if (score >= 7)
-            return RED;
+            return COLOR_RED;
         else if (score >= 5)
-            return BLUE;
+            return COLOR_BLUE;
         else if (score >= 3)
-            return DARKGREY;
+            return COLOR_DARK_RING;
         else if (score >= 1)
-            return WHITE;
+            return COLOR_TEXT;
         else
-            return LIGHTGREY;
+            return COLOR_SURFACE;
     }
 }
 
@@ -107,29 +113,24 @@ void SettingsMode::save()
     prefs.end();
 }
 
-void SettingsMode::drawMenuItem(int y, MenuItem item, const char *label, const String &value)
+void SettingsMode::drawMenuItem(MenuItem item, const char *label, const String &value)
 {
-    const uint16_t color = currentItem == item ? YELLOW : WHITE;
-    M5.Lcd.setTextSize(1);
-    M5.Lcd.setTextColor(color);
-    if (currentItem == item)
-    {
-        M5.Lcd.fillRect(0, y, 3, 34, YELLOW);
-    }
-    M5.Lcd.setFont(&fonts::Font2);
-    M5.Lcd.drawString(label, 8, value.length() ? y : y + 9);
-    M5.Lcd.setFont(&fonts::FreeSansBold9pt7b);
-    M5.Lcd.drawString(value.c_str(), 8, y + 17);
+    const bool selected = currentItem == item;
+    const int y = 28 + item * 33;
+    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 30, 8, selected ? COLOR_ACCENT : COLOR_SURFACE);
+    drawText(label, 12, y + 15, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
+    drawText(value, SCREEN_WIDTH - 12, y + 15, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
 }
 
 void SettingsMode::draw()
 {
-    drawMenuItem(24, RESET_ALL, "Reinitialiser", "");
-    drawMenuItem(59, TARGET_TYPE_ITEM, "Blason", getTargetTypeLabel(targetType));
-    drawMenuItem(94, END_SIZE_ITEM, "Volee", String(endSize));
-    drawMenuItem(129, BRIGHTNESS_ITEM, "Luminosite", String(brightnessLevel + 1));
-    drawMenuItem(164, HAND_ITEM, "Main", leftHanded ? "gauche" : "droite");
-    drawMenuItem(199, UPDATE_ITEM, "Mise a jour", firmwareVersion());
+    drawMenuItem(END_SIZE_ITEM, "Volée", String(endSize));
+    drawMenuItem(TARGET_TYPE_ITEM, "", getTargetTypeLabel(targetType));
+    drawTarget(22, 28 + TARGET_TYPE_ITEM * 33 + 15, 10);
+    drawMenuItem(BRIGHTNESS_ITEM, "Luminosité", String(brightnessLevel + 1));
+    drawMenuItem(HAND_ITEM, "Main", leftHanded ? "Gauche" : "Droite");
+    drawMenuItem(UPDATE_ITEM, "MàJ", firmwareVersion());
+    drawMenuItem(RESET_ALL, resetDone ? "Remis à zéro" : "Remise à zéro", "");
 }
 
 bool SettingsMode::onPrimaryPress()
@@ -162,7 +163,8 @@ bool SettingsMode::onPrimaryPress()
     case RESET_ALL:
         counterMode->reset();
         scoreMode->reset();
-        return false;
+        resetDone = true;
+        return true;
     default:
         return false;
     }
@@ -170,7 +172,8 @@ bool SettingsMode::onPrimaryPress()
 
 void SettingsMode::onEnter()
 {
-    currentItem = RESET_ALL;
+    currentItem = END_SIZE_ITEM;
+    resetDone = false;
 }
 
 void SettingsMode::onWakeUp()
@@ -180,6 +183,7 @@ void SettingsMode::onWakeUp()
 bool SettingsMode::onSecondaryPress()
 {
     currentItem = (MenuItem)((currentItem + 1) % MENU_ITEM_COUNT);
+    resetDone = false;
     return true;
 }
 

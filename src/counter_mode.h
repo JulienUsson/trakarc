@@ -17,7 +17,6 @@ public:
     bool onSecondaryLongPress() override;
     bool incrementCounter(unsigned int value);
     void reset() override;
-    const char *key() override { return "A"; }
     const char *name() const override { return "Compteur"; }
 
 private:
