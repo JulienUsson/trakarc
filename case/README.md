@@ -4,7 +4,7 @@
 |---|---|---|
 | ![face](images/face.png) | ![dos](images/dos.png) | ![intérieur](images/coque.png) |
 
-Coque de 31 × 51 × 17 mm (35 × 51 × 19 mm avec les touches), sans vis, sans fil et sans soudure : le StickC est enfermé entre la coque et un dos
+Coque de 31 × 51 × 18 mm (35 × 51 × 20 mm avec les touches), sans vis, sans fil et sans soudure : le StickC est enfermé entre la coque et un dos
 coulissant, et trois touches appuient sur ses propres boutons.
 
 ## Impression

@@ -11,6 +11,7 @@ OUT_W = HALF_W + WALL
 LID_Z = FACE + DEV_T + 0.1
 HEIGHT = LID_Z + LID
 LID_BOTTOM_W, LID_TOP_W, LID_GAP = 13.85, 13.05, 0.15
+PLATE_Z, PLATE, LATCH_Y = HEIGHT + 0.15, 1, 39.5
 KEY_Y0, KEY_Y1, KEY_Z0, KEY_Z1 = 12.7, 41.7, FACE + 2.6, FACE + 10
 BUTTONS = {"B": (15.7, 3.6, 6), "C": (38.5, 5.8, 8.6)}
 NUB_GAP, NUB_W = 0.1, 3.4
@@ -61,13 +62,19 @@ def shell():
 
 def lid():
     s = rail(0, 0.15, END + WALL).intersect(outline())
+    s = s.union(block(-LID_TOP_W, LID_TOP_W, 3.5, END + WALL, HEIGHT - 0.1, PLATE_Z + 0.1).intersect(
+        outline().translate((0, 0, 1))))
+    plate = block(-OUT_W, OUT_W, -WALL, END + WALL, PLATE_Z, PLATE_Z + PLATE).edges("|Z").fillet(4.4)
+    s = s.union(plate.faces(">Z").edges().chamfer(0.6))
+    s = s.cut(block(-5.7, 5.7, LATCH_Y, END + 5, 0, PLATE_Z))
     for sx in (-1, 1):
-        s = s.cut(side(sx, 5, 5.7, 33, END + 5, 0, 30))
-    tooth = block(-4.5, 4.5, END - 1.9, END - 0.15, LID_Z - 0.8, LID_Z + 0.2)
-    s = s.union(tooth.faces("<Z").edges("<Y").chamfer(0.75, 1.2))
-    for i in range(4):
-        s = s.cut(block(-4, 4, 37 + 2 * i, 38 + 2 * i, HEIGHT - 0.4, HEIGHT + 1))
-    return s
+        s = s.cut(side(sx, 5, 5.7, LATCH_Y, END + 5, 0, 30))
+    return s.union(tooth())
+
+
+def tooth():
+    s = block(-4.5, 4.5, END - 1.9, END - 0.15, LID_Z - 0.7, PLATE_Z + 0.1)
+    return s.faces("<Z").edges("<Y").chamfer(0.7, 1.2)
 
 
 def key(button, protrusion):
@@ -151,7 +158,9 @@ def main():
     for hand in HANDS:
         check(hand, assembly(hand))
         check(f"{hand} enfonce", pressed(hand))
-    print(f"termine {2 * OUT_W:.1f} x {END + 2 * WALL:.1f} x {HEIGHT:.1f} mm")
+    for y in range(0, 50, 4):
+        check(f"dos ouvert de {y} mm", {"coque": shell(), "stick": stick(), "dos": lid().cut(tooth()).translate((0, y, 0))})
+    print(f"termine {2 * OUT_W:.1f} x {END + 2 * WALL:.1f} x {PLATE_Z + PLATE:.1f} mm")
 
 
 if __name__ == "__main__":
