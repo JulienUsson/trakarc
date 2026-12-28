@@ -1,6 +1,7 @@
 #include "counter_mode.h"
 #include "calendar.h"
 #include "history_mode.h"
+#include "profile.h"
 #include "settings_mode.h"
 #include "ui.h"
 
@@ -17,7 +18,7 @@ void CounterMode::setHistoryMode(HistoryMode *history)
 void CounterMode::load()
 {
     Preferences prefs;
-    prefs.begin("counter", true);
+    prefs.begin(profileStorage("counter").c_str(), true);
     counter = prefs.getUInt("value", 0);
     lastDay = prefs.getUInt("day", 0);
     prefs.end();
@@ -26,7 +27,7 @@ void CounterMode::load()
 void CounterMode::save()
 {
     Preferences prefs;
-    prefs.begin("counter", false);
+    prefs.begin(profileStorage("counter").c_str(), false);
     prefs.putUInt("value", counter);
     prefs.putUInt("day", lastDay);
     prefs.end();

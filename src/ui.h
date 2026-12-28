@@ -45,4 +45,5 @@ void drawStat(int x, const char *label, const String &value);
 void drawHeader(const char *name);
 void drawBattery(int level, bool charging);
 void drawPages(int current, int count);
+void drawProfile(unsigned int profile);
 void drawStatus(const char *title, const char *detail, uint16_t color = COLOR_TEXT);

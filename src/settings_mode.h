@@ -3,6 +3,7 @@
 #include "mode.h"
 
 class CounterMode;
+class HistoryMode;
 class ScoreMode;
 
 class SettingsMode : public Mode
@@ -17,7 +18,7 @@ public:
         TARGET_TYPE_COUNT
     };
 
-    void setModes(CounterMode *counter, ScoreMode *score);
+    void setModes(CounterMode *counter, ScoreMode *score, HistoryMode *history);
     void draw() override;
     void load() override;
     void save() override;
@@ -45,7 +46,8 @@ public:
 private:
     enum MenuItem
     {
-        END_SIZE_ITEM = 0,
+        PROFILE_ITEM = 0,
+        END_SIZE_ITEM,
         SESSION_ITEM,
         TARGET_TYPE_ITEM,
         DISTANCE_ITEM,
@@ -59,7 +61,7 @@ private:
 
     static constexpr uint8_t DISTANCES[] = {0, 10, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70};
 
-    MenuItem currentItem = END_SIZE_ITEM;
+    MenuItem currentItem = PROFILE_ITEM;
     TargetType targetType = TARGET_CLASSIQUE;
     unsigned int endSize = 6;
     unsigned int sessionLevel = 0;
@@ -70,7 +72,8 @@ private:
     bool resetDone = false;
     CounterMode *counterMode = nullptr;
     ScoreMode *scoreMode = nullptr;
+    HistoryMode *historyMode = nullptr;
 
-    static int itemY(MenuItem item) { return 27 + item * 22; }
+    static int itemY(MenuItem item) { return 26 + item * 20; }
     void drawMenuItem(MenuItem item, const char *label, const String &value);
 };

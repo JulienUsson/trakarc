@@ -10,7 +10,7 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
 - **Score** : saisit la valeur de chaque flèche et affiche le total et la volée en cours. Blasons classique (10 à 1), trispot
   (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
 - **Historique** : comptages et séances de score passés.
-- **Paramètres** : taille de volée (2 à 12), séance (libre ou 6, 10, 12, 20 ou 24 volées), blason, distance (aucune, 18 m, ou de 10 à 70 m de 5 en 5), luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
+- **Paramètres** : profil (1 à 3), taille de volée (2 à 12), séance (libre ou 6, 10, 12, 20 ou 24 volées), blason, distance (aucune, 18 m, ou de 10 à 70 m de 5 en 5), luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
 
 Sur l'écran de score, hors saisie d'une flèche, un appui court sur le côté fait défiler trois pages, puis
 revient au score :
@@ -46,6 +46,15 @@ Les 30 derniers comptages et les 30 dernières séances sont gardés. Un appui l
 affichée.
 
 ![Historique](images/historique.png)
+
+### Profils
+
+Trois profils séparent par exemple plusieurs arcs. Chacun a son compteur, son score en cours, son historique, ses records
+et ses réglages de volée, de séance, de blason et de distance. Luminosité, écran, main et Wi-Fi sont communs. Changer de
+profil n'interrompt pas la séance en cours : elle attend le retour sur ce profil. `P2` ou `P3` s'affiche en bas à gauche
+quand un de ces profils est actif. Les remises à zéro ne touchent que le profil actif.
+
+![Profils](images/profils.png)
 
 ### Corriger une flèche
 

@@ -5,6 +5,7 @@
 #include "score_mode.h"
 #include "settings_mode.h"
 #include "keys.h"
+#include "profile.h"
 #include "ui.h"
 #include "update.h"
 #include "Arduino.h"
@@ -38,6 +39,7 @@ void drawScreen()
     modes[currentModeIndex]->draw();
     drawBattery(M5.Power.getBatteryLevel(), M5.Power.isCharging() == M5.Power.is_charging);
     drawPages(currentModeIndex, MODE_COUNT);
+    drawProfile(currentProfile());
 }
 
 void setup()
@@ -48,8 +50,9 @@ void setup()
     secondaryKey.setHoldThresh(RESET_HOLD_MS);
     modeKey.setHoldThresh(POWER_OFF_HOLD_MS);
 
+    loadProfile();
     currentModeIndex = loadMode();
-    settingsMode.setModes(&counterMode, &scoreMode);
+    settingsMode.setModes(&counterMode, &scoreMode, &historyMode);
     scoreMode.setSettingsMode(&settingsMode);
     counterMode.setSettingsMode(&settingsMode);
     historyMode.setSettingsMode(&settingsMode);

@@ -1,6 +1,7 @@
 #include "score_mode.h"
 #include "calendar.h"
 #include "history_mode.h"
+#include "profile.h"
 #include "settings_mode.h"
 #include "ui.h"
 
@@ -54,7 +55,7 @@ bool ScoreMode::undoLastArrow()
 void ScoreMode::load()
 {
     Preferences prefs;
-    prefs.begin("score", true);
+    prefs.begin(profileStorage("score").c_str(), true);
     totalScore = prefs.getUInt("total", 0);
     arrowCount = prefs.getUInt("arrows", 0);
     lastDay = prefs.getUInt("day", 0);
@@ -65,7 +66,7 @@ void ScoreMode::load()
 void ScoreMode::save()
 {
     Preferences prefs;
-    prefs.begin("score", false);
+    prefs.begin(profileStorage("score").c_str(), false);
     prefs.putUInt("total", totalScore);
     prefs.putUInt("arrows", arrowCount);
     prefs.putUInt("day", lastDay);
