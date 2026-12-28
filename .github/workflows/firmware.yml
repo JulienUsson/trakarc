@@ -4,7 +4,6 @@ on:
   pull_request:
   push:
     branches: [master]
-    tags: ["v*"]
 
 permissions:
   contents: read
@@ -12,15 +11,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@v4
+      - id: version
+        run: |
+          version=$(cat VERSION)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::invalid VERSION: $version"; exit 1; }
+          if [ -z "$(git ls-remote --tags origin "refs/tags/$version")" ]; then
+            echo "release=$version" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install platformio==6.1.18
       - run: pio run
         env:
-          TRAKARC_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          TRAKARC_VERSION: ${{ steps.version.outputs.release }}
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
@@ -29,7 +37,7 @@ jobs:
           include-hidden-files: true
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push' && needs.build.outputs.release != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -38,7 +46,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: firmware
-      - run: gh release create "$GITHUB_REF_NAME" firmware.bin --verify-tag --generate-notes
+      - run: gh release create "$VERSION" firmware.bin --target "$GITHUB_SHA" --generate-notes
         env:
+          VERSION: ${{ needs.build.outputs.release }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
