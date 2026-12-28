@@ -38,7 +38,7 @@ Après 30 min de veille, l'appareil s'éteint.
 
 ## Boîtier
 
-Le dossier [`boitier-compact/`](boitier-compact/) contient une coque à imprimer en 3D, sans vis ni câblage.
+Le dossier [`case/`](case/) contient une coque à imprimer en 3D, sans vis ni câblage.
 
 ## Installation
 

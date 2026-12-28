@@ -1,4 +1,4 @@
-# Coque compacte StickC Plus2
+# Coque pour StickC Plus2
 
 | Face | Dos |
 |---|---|
@@ -32,12 +32,12 @@ Vu de face, USB vers le bas :
 3. Appuyer sur le bas jusqu'au clic des deux ergots.
 4. Choisir la main dans les paramètres du firmware.
 
-Si une touche reste enfoncée ou ne déclenche pas, ajuster `FLANGE` dans `boitier.py` par pas de 0,1 mm
+Si une touche reste enfoncée ou ne déclenche pas, ajuster `FLANGE` dans `case.py` par pas de 0,1 mm
 (moins : plus de jeu, plus : contact plus tôt).
 
 ## Modifier les cotes
 
     pip install cadquery
-    python boitier.py
+    python case.py
 
 Les fichiers `step/` s'ouvrent dans Fusion, FreeCAD ou Onshape pour une retouche ponctuelle.
