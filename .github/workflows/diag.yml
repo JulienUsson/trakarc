@@ -1,0 +1,13 @@
+name: diag
+on:
+  push:
+    branches: [fix/ota-github]
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for h in github.com release-assets.githubusercontent.com; do
+            echo "== $h"
+            echo | openssl s_client -connect $h:443 -servername $h -showcerts -tls1_2 2>/dev/null | grep -E '^ *[0-9]+ s:|^ *i:|Cipher is'
+          done
