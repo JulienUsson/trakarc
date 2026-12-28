@@ -42,6 +42,7 @@ Pour ouvrir, soulever la languette du dos avec l'ongle, côté USB, et tirer.
 | Une touche latérale reste enfoncée | augmenter `NUB_GAP` par pas de 0,1 mm |
 | La touche de façade ne déclenche pas toujours | augmenter `FRONT_PAD` par pas de 0,1 mm |
 | La touche de façade reste enfoncée | baisser `FRONT_PAD` par pas de 0,1 mm |
+| La touche de façade frotte ou bouge dans son logement | augmenter ou baisser `FRONT_GAP` par pas de 0,05 mm |
 | Le dos coulisse trop dur ou flotte | augmenter ou baisser `LID_GAP` par pas de 0,05 mm |
 
 Le relief des touches se règle avec `INDEX`, `PALM` et `FRONT_OUT`, sans réimprimer la coque.

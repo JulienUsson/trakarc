@@ -17,7 +17,7 @@ BUTTONS = {"B": (15.7, 3.6, 6), "C": (38.5, 5.8, 8.6)}
 NUB_GAP, NUB_W = 0.1, 3.4
 INDEX, PALM, PAD_L = 2.6, 1.3, 14
 HANDS = {"droitier": ("C", "B"), "gaucher": ("B", "C")}
-SKIN, FRONT_OUT, FRONT_PAD = 0.6, 2.3, 0
+SKIN, FRONT_OUT, FRONT_PAD, FRONT_GAP = 0.6, 2.3, 0, 0.1
 FRONT_X, FRONT_Y0, FRONT_Y1 = 6.3, 34.3, 41.1
 
 
@@ -94,12 +94,19 @@ def key(button, protrusion):
 
 
 def front_key():
-    x, y0, y1, pad = FRONT_X, FRONT_Y0 + 0.15, FRONT_Y1 - 0.05, FACE + FRONT_PAD
+    x, pad = FRONT_X + 0.25 - FRONT_GAP, FACE + FRONT_PAD
+    y0, y1 = FRONT_Y0 - 0.25 + FRONT_GAP, FRONT_Y1 + 0.25 - FRONT_GAP
     s = block(-x, x, y0, y1, -FRONT_OUT, pad).edges("|Z").fillet(1.5)
+    for sx in (-1, 1):
+        s = s.cut(cq.Workplane("XZ").polyline([(sx * x, SKIN), (sx * (x - 0.12), -0.1), (sx * (x - 0.12), -9), (sx * 9, -9), (sx * 9, SKIN)])
+                  .close().extrude(-60))
+    for y, dy in ((y0, 0.3), (y1, -0.12)):
+        s = s.cut(cq.Workplane("YZ").polyline([(y, SKIN), (y + dy, -0.8), (y + dy, -9), (y - 9 * dy, -9), (y - 9 * dy, SKIN)])
+                  .close().extrude(20, both=True))
     s = s.faces("<Z").edges().chamfer(0.5)
     s = s.cut(cq.Workplane("YZ").polyline([(38.8, -FRONT_OUT), (y1 + 1, -0.4), (y1 + 1, -9), (38.8, -9)]).close()
               .extrude(20, both=True))
-    s = s.union(block(-x - 0.9, x + 0.9, y0, y1 + 0.7, SKIN + 0.04, pad))
+    s = s.union(block(-FRONT_X - 0.9, FRONT_X + 0.9, y0, 41.75, SKIN + 0.04, pad))
     s = s.faces(">Z").edges("<Y or <X or >X").chamfer(0.25)
     return s.cut(cq.Workplane("YZ").polyline([(40.2, pad), (y1 + 1, pad - 0.5), (y1 + 1, 9), (40.2, 9)]).close()
                  .extrude(20, both=True))
