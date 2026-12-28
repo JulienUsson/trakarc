@@ -1,5 +1,6 @@
 #include "counter_mode.h"
 #include "settings_mode.h"
+#include "ui.h"
 
 void CounterMode::setSettingsMode(SettingsMode *settings)
 {
@@ -24,15 +25,11 @@ void CounterMode::save()
 
 void CounterMode::draw()
 {
-    M5.Lcd.setTextColor(WHITE);
-    M5.Lcd.setTextSize(5);
-    M5.Lcd.setCursor(60, 50);
-    M5.Lcd.println(counter);
+    drawCentered(String(counter), 110, &fonts::Font7, 2, WHITE);
+    M5.Lcd.setFont(&fonts::Font2);
+    M5.Lcd.setTextSize(1);
     M5.Lcd.setTextColor(SILVER);
-    M5.Lcd.setTextSize(1.5);
-    M5.Lcd.setCursor(10, 120);
-    M5.Lcd.print("Volee: ");
-    M5.Lcd.print(settingsMode->getEndSize());
+    M5.Lcd.drawString((String("Volee: ") + settingsMode->getEndSize()).c_str(), 5, SCREEN_HEIGHT - 20);
 }
 
 bool CounterMode::incrementCounter(unsigned int value)
@@ -50,6 +47,17 @@ bool CounterMode::onPrimaryPress()
 bool CounterMode::onPrimaryLongPress()
 {
     return incrementCounter(settingsMode->getEndSize());
+}
+
+bool CounterMode::onSecondaryPress()
+{
+    if (counter == 0)
+    {
+        return false;
+    }
+    counter--;
+    save();
+    return true;
 }
 
 bool CounterMode::onSecondaryLongPress()

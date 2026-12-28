@@ -1,5 +1,6 @@
 #include "score_mode.h"
 #include "settings_mode.h"
+#include "ui.h"
 
 void ScoreMode::setSettingsMode(SettingsMode *settings)
 {
@@ -37,33 +38,19 @@ void ScoreMode::save()
 
 void ScoreMode::draw()
 {
-    M5.Lcd.println();
-
     if (arrowInProgress)
     {
-        M5.Lcd.setTextColor(settingsMode->getArrowColor(currentArrow));
-        M5.Lcd.setTextSize(3);
-        M5.Lcd.setCursor(10, 40);
-        M5.Lcd.print("Fleche: ");
-        if (currentArrow == 0)
-        {
-            M5.Lcd.println("X");
-        }
-        else
-        {
-            M5.Lcd.println(currentArrow);
-        }
+        String arrow = currentArrow == 0 ? String("X") : String(currentArrow);
+        drawCentered(arrow, 80, &fonts::FreeSansBold24pt7b, 2, settingsMode->getArrowColor(currentArrow));
     }
 
-    M5.Lcd.setTextColor(WHITE);
-    M5.Lcd.setTextSize(2);
-    M5.Lcd.setCursor(10, 80);
-    M5.Lcd.print("Total: ");
-    M5.Lcd.println(totalScore);
+    drawCentered("Total", 140, &fonts::Font2, 1, SILVER);
+    drawCentered(String(totalScore), 173, &fonts::FreeSansBold24pt7b, 1, WHITE);
 
-    M5.Lcd.setCursor(10, 110);
-    M5.Lcd.print("Fleches: ");
-    M5.Lcd.println(arrowCount);
+    M5.Lcd.setFont(&fonts::Font2);
+    M5.Lcd.setTextSize(1);
+    M5.Lcd.setTextColor(SILVER);
+    M5.Lcd.drawString((String("Fleches: ") + arrowCount).c_str(), 5, SCREEN_HEIGHT - 20);
 }
 
 bool ScoreMode::onPrimaryPress()

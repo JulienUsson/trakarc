@@ -3,11 +3,14 @@
 #include "counter_mode.h"
 #include "score_mode.h"
 #include "settings_mode.h"
+#include "keys.h"
+#include "ui.h"
 #include "Arduino.h"
 
 const unsigned long DIM_TIMEOUT_MS = 3000;
 const unsigned long SLEEP_TIMEOUT_MS = 2000;
 const unsigned long POWER_OFF_HOLD_MS = 2000;
+const unsigned long RESET_HOLD_MS = 1500;
 const unsigned long long AUTO_OFF_TIMEOUT_US = 1800ULL * 1000000ULL;
 
 CounterMode counterMode;
@@ -24,82 +27,38 @@ unsigned long lastHoldRepeat = 0;
 int loadMode();
 void saveMode(int mode);
 void sleep();
-void drawModeLabel();
-void drawBatteryLevel();
 bool checkStartupReset();
-
-void drawModeLabel()
-{
-    M5.Lcd.setTextColor(SILVER);
-    M5.Lcd.setTextSize(2);
-    M5.Lcd.setCursor(10, 10);
-    M5.Lcd.println(modes[currentModeIndex]->name());
-
-    M5.Lcd.setCursor(220, 10);
-    M5.Lcd.print(modes[currentModeIndex]->key());
-}
-
-void drawBatteryLevel()
-{
-    int batteryLevel = M5.Power.getBatteryLevel();
-    bool isCharging = M5.Power.isCharging() == M5.Power.is_charging;
-
-    if (isCharging)
-    {
-        M5.Lcd.setTextColor(GREEN);
-    }
-    else if (batteryLevel < 10)
-    {
-        M5.Lcd.setTextColor(RED);
-    }
-    else if (batteryLevel < 20)
-    {
-        M5.Lcd.setTextColor(ORANGE);
-    }
-    else
-    {
-        M5.Lcd.setTextColor(SILVER);
-    }
-
-    M5.Lcd.setTextSize(1.5);
-    M5.Lcd.setCursor(200, 120);
-    M5.Lcd.print(batteryLevel);
-    M5.Lcd.print("%");
-}
 
 void drawScreen()
 {
     M5.Lcd.fillScreen(BLACK);
-
-    drawModeLabel();
+    drawHeader(modes[currentModeIndex]->name(), modes[currentModeIndex]->key());
     modes[currentModeIndex]->draw();
-    drawBatteryLevel();
+    drawBattery(M5.Power.getBatteryLevel(), M5.Power.isCharging() == M5.Power.is_charging);
 }
 
 void setup()
 {
     auto cfg = M5.config();
     M5.begin(cfg);
+    setupKeys();
+    secondaryKey.setHoldThresh(RESET_HOLD_MS);
     M5.BtnPWR.setHoldThresh(POWER_OFF_HOLD_MS);
 
     currentModeIndex = loadMode();
     settingsMode.setModes(&counterMode, &scoreMode);
     scoreMode.setSettingsMode(&settingsMode);
     counterMode.setSettingsMode(&settingsMode);
-    M5.BtnA.setHoldThresh(modes[currentModeIndex]->getHoldThreshold());
+    primaryKey.setHoldThresh(modes[currentModeIndex]->getHoldThreshold());
 
     for (int i = 0; i < MODE_COUNT; i++)
     {
         modes[i]->load();
     }
 
-    M5.Lcd.setRotation(1);
+    M5.Lcd.setRotation(settingsMode.getRotation());
     M5.Display.setBrightness(settingsMode.getBrightness());
-    M5.Lcd.fillScreen(BLACK);
-    M5.Lcd.setTextColor(WHITE);
-    M5.Lcd.setTextSize(3);
-    M5.Lcd.setCursor(50, 60);
-    M5.Lcd.println("Trakark");
+    drawMessage("Trakarc", WHITE);
     delay(500);
 
     if (checkStartupReset())
@@ -124,8 +83,9 @@ void loop()
 {
     unsigned long now = millis();
     M5.update();
+    updateKeys(settingsMode.isLeftHanded());
 
-    if (M5.BtnPWR.isPressed() || M5.BtnA.isPressed() || M5.BtnB.isPressed())
+    if (M5.BtnPWR.isPressed() || primaryKey.isPressed() || secondaryKey.isPressed())
     {
         lastActivity = millis();
         if (isDimmed)
@@ -135,7 +95,7 @@ void loop()
         }
     }
 
-    if (M5.BtnA.wasClicked())
+    if (primaryKey.wasClicked())
     {
         if (modes[currentModeIndex]->onPrimaryPress())
         {
@@ -143,7 +103,7 @@ void loop()
         }
     }
 
-    if (M5.BtnA.wasHold())
+    if (primaryKey.wasHold())
     {
         if (modes[currentModeIndex]->onPrimaryLongPress())
         {
@@ -151,7 +111,7 @@ void loop()
         }
     }
 
-    if (M5.BtnA.isHolding())
+    if (primaryKey.isHolding())
     {
         unsigned long holdRepeatInterval = modes[currentModeIndex]->getHoldRepeatIntervalMs();
         if (lastHoldRepeat == 0 || now - lastHoldRepeat >= holdRepeatInterval)
@@ -164,12 +124,12 @@ void loop()
         }
     }
 
-    if (M5.BtnA.isReleased())
+    if (primaryKey.isReleased())
     {
         lastHoldRepeat = 0;
     }
 
-    if (M5.BtnB.wasClicked())
+    if (secondaryKey.wasClicked())
     {
         if (modes[currentModeIndex]->onSecondaryPress())
         {
@@ -177,7 +137,7 @@ void loop()
         }
     }
 
-    if (M5.BtnB.wasHold())
+    if (secondaryKey.wasHold())
     {
         if (modes[currentModeIndex]->onSecondaryLongPress())
         {
@@ -190,18 +150,14 @@ void loop()
         modes[currentModeIndex]->onExit();
         currentModeIndex = (currentModeIndex + 1) % MODE_COUNT;
         modes[currentModeIndex]->onEnter();
-        M5.BtnA.setHoldThresh(modes[currentModeIndex]->getHoldThreshold());
+        primaryKey.setHoldThresh(modes[currentModeIndex]->getHoldThreshold());
         saveMode(currentModeIndex);
         drawScreen();
     }
 
     if (M5.BtnPWR.wasHold())
     {
-        M5.Lcd.fillScreen(BLACK);
-        M5.Lcd.setTextColor(WHITE);
-        M5.Lcd.setTextSize(3);
-        M5.Lcd.setCursor(60, 60);
-        M5.Lcd.println("Bye!");
+        drawMessage("Bye!", WHITE);
         delay(500);
         M5.Power.powerOff();
     }
@@ -245,11 +201,7 @@ bool checkStartupReset()
         return false;
     }
 
-    M5.Lcd.fillScreen(BLACK);
-    M5.Lcd.setTextColor(RED);
-    M5.Lcd.setTextSize(2);
-    M5.Lcd.setCursor(20, 50);
-    M5.Lcd.println("Reinitialiser?");
+    drawMessage("Reinitialiser?", RED);
 
     unsigned long start = millis();
     while (millis() - start < 1000)
@@ -261,11 +213,7 @@ bool checkStartupReset()
         delay(10);
     }
 
-    M5.Lcd.fillScreen(BLACK);
-    M5.Lcd.setTextColor(GREEN);
-    M5.Lcd.setTextSize(2);
-    M5.Lcd.setCursor(30, 50);
-    M5.Lcd.println("Reinitialise!");
+    drawMessage("Reinitialise!", GREEN);
     delay(300);
 
     return true;
@@ -275,8 +223,7 @@ void sleep()
 {
     M5.Display.sleep();
     M5.Display.waitDisplay();
-    gpio_wakeup_enable(GPIO_NUM_37, GPIO_INTR_LOW_LEVEL);
-    esp_sleep_enable_gpio_wakeup();
+    enableKeysWakeup();
     esp_sleep_enable_timer_wakeup(AUTO_OFF_TIMEOUT_US);
     esp_light_sleep_start();
 
@@ -286,10 +233,7 @@ void sleep()
         M5.Power.powerOff();
     }
 
-    while (digitalRead(GPIO_NUM_37) == LOW)
-    {
-        delay(10);
-    }
+    waitKeysReleased();
     M5.Lcd.wakeup();
     M5.Display.setBrightness(settingsMode.getBrightness());
     isDimmed = false;

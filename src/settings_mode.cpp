@@ -1,6 +1,7 @@
 #include "settings_mode.h"
 #include "counter_mode.h"
 #include "score_mode.h"
+#include "ui.h"
 
 const char *SettingsMode::getTargetTypeLabel(TargetType type)
 {
@@ -90,6 +91,7 @@ void SettingsMode::load()
     targetType = (TargetType)prefs.getUInt("target", TARGET_CLASSIQUE);
     endSize = prefs.getUInt("endSize", 6);
     brightnessLevel = prefs.getUInt("bright", 2);
+    leftHanded = prefs.getBool("leftHand", false);
     prefs.end();
 }
 
@@ -100,75 +102,32 @@ void SettingsMode::save()
     prefs.putUInt("target", targetType);
     prefs.putUInt("endSize", endSize);
     prefs.putUInt("bright", brightnessLevel);
+    prefs.putBool("leftHand", leftHanded);
     prefs.end();
 }
 
-void SettingsMode::drawMenuItem(int y, MenuItem item, const char *label)
+void SettingsMode::drawMenuItem(int y, MenuItem item, const char *label, const String &value)
 {
-    M5.Lcd.setCursor(10, y);
+    const uint16_t color = currentItem == item ? YELLOW : WHITE;
+    M5.Lcd.setTextSize(1);
+    M5.Lcd.setTextColor(color);
     if (currentItem == item)
     {
-        M5.Lcd.setTextColor(YELLOW);
-        M5.Lcd.print("> ");
+        M5.Lcd.fillRect(0, y, 3, 34, YELLOW);
     }
-    else
-    {
-        M5.Lcd.setTextColor(WHITE);
-        M5.Lcd.print("  ");
-    }
-    M5.Lcd.print(label);
+    M5.Lcd.setFont(&fonts::Font2);
+    M5.Lcd.drawString(label, 8, value.length() ? y : y + 9);
+    M5.Lcd.setFont(&fonts::FreeSansBold9pt7b);
+    M5.Lcd.drawString(value.c_str(), 8, y + 17);
 }
 
 void SettingsMode::draw()
 {
-    M5.Lcd.setTextSize(2);
-
-    const int MAX_VISIBLE = 3;
-    int scrollOffset = max(0, (int)currentItem - (MAX_VISIBLE - 1));
-
-    for (int i = 0; i < MAX_VISIBLE && (scrollOffset + i) < MENU_ITEM_COUNT; i++)
-    {
-        MenuItem item = (MenuItem)(scrollOffset + i);
-        int y = 40 + i * 30;
-
-        switch (item)
-        {
-        case RESET_ALL:
-            drawMenuItem(y, RESET_ALL, "Reinitialiser");
-            break;
-        case TARGET_TYPE_ITEM:
-            drawMenuItem(y, TARGET_TYPE_ITEM, "Blason: ");
-            M5.Lcd.print(getTargetTypeLabel(targetType));
-            break;
-        case END_SIZE_ITEM:
-            drawMenuItem(y, END_SIZE_ITEM, "Volee: ");
-            M5.Lcd.print(endSize);
-            break;
-        case BRIGHTNESS_ITEM:
-        {
-            drawMenuItem(y, BRIGHTNESS_ITEM, "Luminosite: ");
-            M5.Lcd.print(brightnessLevel + 1);
-            break;
-        }
-        default:
-            break;
-        }
-    }
-
-    if (scrollOffset > 0)
-    {
-        M5.Lcd.setTextColor(SILVER);
-        M5.Lcd.setTextSize(1);
-        M5.Lcd.setCursor(220, 35);
-        M5.Lcd.print("^");
-    }
-    if (scrollOffset + MAX_VISIBLE < MENU_ITEM_COUNT)
-    {
-        M5.Lcd.setTextColor(SILVER);
-        M5.Lcd.setTextSize(1);
-        M5.Lcd.setCursor(220, 105);
-        M5.Lcd.print("v");
-    }
+    drawMenuItem(28, RESET_ALL, "Reinitialiser", "");
+    drawMenuItem(66, TARGET_TYPE_ITEM, "Blason", getTargetTypeLabel(targetType));
+    drawMenuItem(104, END_SIZE_ITEM, "Volee", String(endSize));
+    drawMenuItem(142, BRIGHTNESS_ITEM, "Luminosite", String(brightnessLevel + 1));
+    drawMenuItem(180, HAND_ITEM, "Main", leftHanded ? "gauche" : "droite");
 }
 
 bool SettingsMode::onPrimaryPress()
@@ -189,6 +148,11 @@ bool SettingsMode::onPrimaryPress()
     case BRIGHTNESS_ITEM:
         brightnessLevel = (brightnessLevel + 1) % 3;
         M5.Display.setBrightness(getBrightness());
+        save();
+        return true;
+    case HAND_ITEM:
+        leftHanded = !leftHanded;
+        M5.Display.setRotation(getRotation());
         save();
         return true;
     case RESET_ALL:
