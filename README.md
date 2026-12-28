@@ -7,7 +7,7 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
 ## Modes
 
 - **Compteur** : compte les flèches, une par une ou par volée.
-- **Score** : saisit la valeur de chaque flèche et affiche le total. Blasons classique (10 à 1), trispot
+- **Score** : saisit la valeur de chaque flèche et affiche le total et la volée en cours. Blasons classique (10 à 1), trispot
   (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
 - **Paramètres** : taille de volée (2 à 12), blason, luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
 
