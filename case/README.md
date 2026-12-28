@@ -13,7 +13,7 @@ coulissant, et trois touches appuient sur ses propres boutons.
 |---|---|---|
 | Coque | `stl/coque.stl` | façade sur le plateau |
 | Dos coulissant | `stl/dos.stl` | déjà orienté, languette vers le haut |
-| Touche de façade | `stl/touche_facade.stl` | déjà orientée, appui vers le haut |
+| Touche de façade | `stl/touche_facade.stl` | déjà orientée, relief vers le haut |
 | Touche de l'index | `stl/touche_index_droitier.stl` ou `_gaucher` | déjà orientée, sur la tranche |
 | Touche de la paume, moins en relief | `stl/touche_paume_droitier.stl` ou `_gaucher` | déjà orientée, sur la tranche |
 
@@ -24,7 +24,7 @@ de sa main : la coque et le dos sont les mêmes.
 ## Montage
 
 1. Poser la coque façade vers le bas, l'ouverture USB vers soi.
-2. Placer la touche de façade dans son logement, l'appui le plus large du côté de l'écran.
+2. Placer la touche de façade dans son logement, la partie haute du côté de l'écran.
 3. Placer les deux touches latérales par l'intérieur. L'appui le plus étroit va contre le bouton du StickC.
    Vu de face, USB vers le bas, la touche de l'index est à gauche pour un droitier, à droite pour un gaucher.
 4. Poser le StickC, écran vers le bas.
@@ -40,6 +40,8 @@ Pour ouvrir, soulever la languette du dos avec l'ongle, côté USB, et tirer.
 |---|---|
 | Une touche latérale ne déclenche pas | baisser `NUB_GAP` par pas de 0,1 mm |
 | Une touche latérale reste enfoncée | augmenter `NUB_GAP` par pas de 0,1 mm |
+| La touche de façade ne déclenche pas toujours | augmenter `FRONT_PAD` par pas de 0,1 mm |
+| La touche de façade reste enfoncée | baisser `FRONT_PAD` par pas de 0,1 mm |
 | Le dos coulisse trop dur ou flotte | augmenter ou baisser `LID_GAP` par pas de 0,05 mm |
 
 Le relief des touches se règle avec `INDEX`, `PALM` et `FRONT_OUT`, sans réimprimer la coque.

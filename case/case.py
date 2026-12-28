@@ -17,7 +17,7 @@ BUTTONS = {"B": (15.7, 3.6, 6), "C": (38.5, 5.8, 8.6)}
 NUB_GAP, NUB_W = 0.1, 3.4
 INDEX, PALM, PAD_L = 2.6, 1.3, 14
 HANDS = {"droitier": ("C", "B"), "gaucher": ("B", "C")}
-SKIN, FRONT_STROKE, FRONT_OUT = 0.6, 0.8, 1.8
+SKIN, FRONT_OUT, FRONT_PAD = 0.6, 2.3, 0
 FRONT_X, FRONT_Y0, FRONT_Y1 = 6.3, 34.3, 41.1
 
 
@@ -94,12 +94,15 @@ def key(button, protrusion):
 
 
 def front_key():
-    x, y0, y1 = FRONT_X + 0.1, FRONT_Y0 + 0.2, FRONT_Y1 + 0.1
-    s = block(-x, x, y0, y1, -FRONT_OUT, SKIN + 0.05).edges("|Z").fillet(1.5)
+    x, y0, y1, pad = FRONT_X, FRONT_Y0 + 0.15, FRONT_Y1 - 0.05, FACE + FRONT_PAD
+    s = block(-x, x, y0, y1, -FRONT_OUT, pad).edges("|Z").fillet(1.5)
     s = s.faces("<Z").edges().chamfer(0.5)
-    s = s.union(block(-x - 0.9, x + 0.9, y0 - 0.6, y1 + 0.5, SKIN + 0.05, FACE - FRONT_STROKE))
-    s = s.union(block(-5.8, 5.8, 34.8, 36.4, FACE - FRONT_STROKE - 0.1, FACE - 0.02))
-    return s.union(block(-x - 0.9, x + 0.9, y1 + 0.1, y1 + 0.5, FACE - FRONT_STROKE - 0.1, FACE - 0.02))
+    s = s.cut(cq.Workplane("YZ").polyline([(38.8, -FRONT_OUT), (y1 + 1, -0.4), (y1 + 1, -9), (38.8, -9)]).close()
+              .extrude(20, both=True))
+    s = s.union(block(-x - 0.9, x + 0.9, y0, y1 + 0.7, SKIN + 0.04, pad))
+    s = s.faces(">Z").edges("<Y or <X or >X").chamfer(0.25)
+    return s.cut(cq.Workplane("YZ").polyline([(40.2, pad), (y1 + 1, pad - 0.5), (y1 + 1, 9), (40.2, 9)]).close()
+                 .extrude(20, both=True))
 
 
 def stick(pressed=False):
@@ -109,7 +112,7 @@ def stick(pressed=False):
         y = BUTTONS[n][0] + DEV_Y0
         tab = side(sx, 10, 12.1, y - 2, y + 2, FACE + z0, FACE + z1)
         s = s.cut(tab) if pressed else s.union(tab)
-    return s.cut(block(-6.7, 6.7, DEV_Y0 + 34.1, DEV_Y0 + 41.7, 0, FACE + 1.5)) if pressed else s
+    return s.cut(block(-7.4, 7.4, DEV_Y0 + 33.5, DEV_Y0 + 41.7, 0, FACE + 1.5)) if pressed else s
 
 
 def assembly(hand="droitier"):
@@ -127,7 +130,7 @@ def pressed(hand):
         solids[name] = solids[name].rotate((sx * 12.05, pivot, 0), (sx * 12.05, pivot, 1), -2.3)
         box = solids[name].intersect(side(sx, 0, 12, BUTTONS[n][0] - 3, BUTTONS[n][0] + 3, 0, 20)).val().BoundingBox()
         print(f"{hand} {name}: enfonce le bouton {n} de {12.1 - min(abs(box.xmin), abs(box.xmax)):.2f} mm")
-    foot = (FRONT_Y1 + 0.2, FACE - 0.02)
+    foot = (DEV_Y0 + 41.7, FACE)
     solids["touche_facade"] = solids["touche_facade"].rotate((0, *foot), (1, *foot), -6)
     print(f"touche_facade: enfonce le bouton A de {solids['touche_facade'].val().BoundingBox().zmax - FACE:.2f} mm")
     return solids
@@ -144,7 +147,7 @@ def check(label, solids):
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent
-    parts = {"coque": shell(), "dos": lid().rotate((0, 0, 0), (0, 1, 0), 180), "touche_facade": front_key()}
+    parts = {"coque": shell(), "dos": lid().rotate((0, 0, 0), (0, 1, 0), 180), "touche_facade": front_key().rotate((0, 0, 0), (1, 0, 0), 180)}
     for hand, (index, palm) in HANDS.items():
         for name, n, protrusion in (("index", index, INDEX), ("paume", palm, PALM)):
             parts[f"touche_{name}_{hand}"] = key(n, protrusion).rotate((0, 0, 0), (1, 0, 0), 0 if n == "B" else 180)
