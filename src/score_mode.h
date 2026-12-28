@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mode.h"
+#include "score_history.h"
 #include "score_stats.h"
 
 class SettingsMode;
@@ -17,16 +18,31 @@ public:
     bool onSecondaryPress() override;
     bool onSecondaryLongPress() override;
     void onEnter() override;
+    void onWakeUp() override;
     void reset() override;
     const char *name() const override;
     unsigned long getHoldThreshold() override { return 300; }
 
 private:
+    enum class View
+    {
+        Score,
+        Summary,
+        Spread,
+        Ends,
+        History,
+        ConfirmClear
+    };
+
+    bool isFinished() const;
+    bool undoLastArrow();
+
     unsigned int totalScore = 0;
     unsigned int arrowCount = 0;
     unsigned int currentArrow = 0;
     bool arrowInProgress = false;
-    int statsPage = -1;
+    View view = View::Score;
     ScoreStats stats;
+    ScoreHistory history;
     SettingsMode *settingsMode = nullptr;
 };

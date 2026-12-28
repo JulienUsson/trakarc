@@ -96,6 +96,7 @@ void SettingsMode::load()
     Preferences prefs;
     prefs.begin("settings", true);
     targetType = (TargetType)prefs.getUInt("target", TARGET_CLASSIQUE);
+    sessionLevel = prefs.getUInt("session", 0);
     endSize = prefs.getUInt("endSize", 6);
     brightnessLevel = prefs.getUInt("bright", 2);
     screenTimeoutLevel = prefs.getUInt("screenOff", 0);
@@ -108,6 +109,7 @@ void SettingsMode::save()
     Preferences prefs;
     prefs.begin("settings", false);
     prefs.putUInt("target", targetType);
+    prefs.putUInt("session", sessionLevel);
     prefs.putUInt("endSize", endSize);
     prefs.putUInt("bright", brightnessLevel);
     prefs.putUInt("screenOff", screenTimeoutLevel);
@@ -119,16 +121,18 @@ void SettingsMode::drawMenuItem(MenuItem item, const char *label, const String &
 {
     const bool selected = currentItem == item;
     const int y = itemY(item);
-    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 26, 8, selected ? COLOR_ACCENT : COLOR_SURFACE);
-    drawText(label, 12, y + 13, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
-    drawText(value, SCREEN_WIDTH - 12, y + 13, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
+    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 23, 7, selected ? COLOR_ACCENT : COLOR_SURFACE);
+    drawText(label, 12, y + 12, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
+    drawText(value, SCREEN_WIDTH - 12, y + 12, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
 }
 
 void SettingsMode::draw()
 {
     drawMenuItem(END_SIZE_ITEM, "Volée", String(endSize));
+    const unsigned int ends = getSessionEnds();
+    drawMenuItem(SESSION_ITEM, "Séance", ends ? String(ends) + " x " + String(endSize) : String("Libre"));
     drawMenuItem(TARGET_TYPE_ITEM, "", getTargetTypeLabel(targetType));
-    drawTarget(22, itemY(TARGET_TYPE_ITEM) + 13, 10);
+    drawTarget(22, itemY(TARGET_TYPE_ITEM) + 11, 9);
     drawMenuItem(BRIGHTNESS_ITEM, "Luminosité", String(brightnessLevel + 1));
     drawMenuItem(SCREEN_TIMEOUT_ITEM, "Écran", String(getScreenTimeoutMs() / 1000) + " s");
     drawMenuItem(HAND_ITEM, "Main", leftHanded ? "Gauche" : "Droite");
@@ -141,14 +145,18 @@ bool SettingsMode::onPrimaryPress()
     switch (currentItem)
     {
     case TARGET_TYPE_ITEM:
-        targetType = (TargetType)((targetType + 1) % TARGET_TYPE_COUNT);
         scoreMode->reset();
+        targetType = (TargetType)((targetType + 1) % TARGET_TYPE_COUNT);
         save();
         return true;
     case END_SIZE_ITEM:
         endSize++;
         if (endSize > 12)
             endSize = 2;
+        save();
+        return true;
+    case SESSION_ITEM:
+        sessionLevel = (sessionLevel + 1) % 6;
         save();
         return true;
     case BRIGHTNESS_ITEM:
@@ -192,6 +200,12 @@ bool SettingsMode::onSecondaryPress()
     currentItem = (MenuItem)((currentItem + 1) % MENU_ITEM_COUNT);
     resetDone = false;
     return true;
+}
+
+unsigned int SettingsMode::getSessionEnds() const
+{
+    const unsigned int levels[] = {0, 6, 10, 12, 20, 24};
+    return levels[sessionLevel];
 }
 
 uint8_t SettingsMode::getBrightness() const

@@ -32,13 +32,15 @@ public:
 };
 
 void setupUi();
+String formatAverage(unsigned int total, unsigned int count);
+String formatPercent(unsigned int value, unsigned int total);
 LovyanGFX &gfx();
 void drawText(const String &text, int x, int y, Font font, uint16_t color, textdatum_t datum, int maxWidth = SCREEN_WIDTH - 12);
 void drawCentered(const String &text, int y, Font font, uint16_t color);
 void drawTarget(int x, int y, int radius);
 void drawArrowDisc(const String &text, int y, int radius, uint16_t color);
 void drawBar(int y, unsigned int value, unsigned int total, uint16_t color);
-void drawEnd(int y, unsigned int end, unsigned int shot, unsigned int endSize, bool shooting);
+void drawEnd(int y, unsigned int end, unsigned int shot, unsigned int endSize, unsigned int ends, bool shooting);
 void drawStat(int x, const char *label, const String &value);
 void drawHeader(const char *name);
 void drawBattery(int level, bool charging);

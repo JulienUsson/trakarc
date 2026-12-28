@@ -9,18 +9,35 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
 - **Compteur** : compte les flèches, une par une ou par volée.
 - **Score** : saisit la valeur de chaque flèche et affiche le total et la volée en cours. Blasons classique (10 à 1), trispot
   (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
-- **Paramètres** : taille de volée (2 à 12), blason, luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
+- **Paramètres** : taille de volée (2 à 12), séance (libre ou 6, 10, 12, 20 ou 24 volées), blason, luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
 
-Sur l'écran de score, hors saisie d'une flèche, un appui court sur le côté fait défiler trois pages de
-statistiques, puis revient au score :
+Sur l'écran de score, hors saisie d'une flèche, un appui court sur le côté fait défiler quatre pages, puis
+revient au score :
 
 - **Résumé** : moyennes par flèche et par volée, meilleure et dernière volée, flèches manquées.
 - **Répartition** : nombre de flèches par valeur.
 - **Volées** : total des 7 dernières volées, la meilleure en vert, celle en cours en gris.
+- **Historique** : dernières séances sur ce blason (points et moyenne) et meilleure moyenne, comptée à partir de
+  30 flèches. Un appui long sur le côté propose de tout effacer.
 
 Les volées sont découpées selon la taille réglée, jusqu'à 720 flèches par séance.
 
 ![Statistiques](images/stats.png)
+
+### Séances
+
+Remettre le score à zéro termine la séance et la range dans l'historique, si elle compte au moins une volée. Les
+30 dernières sont gardées.
+
+Avec un nombre de volées choisi dans « Séance », l'écran affiche la volée en cours sur le total, puis « Séance finie ».
+Un appui court sur le côté affiche alors le résumé.
+
+![Séance](images/seance.png)
+
+### Corriger une flèche
+
+Pendant la saisie d'une flèche, un appui long sur le côté reprend la flèche précédente pour la corriger. Pour la
+supprimer, changer de mode sans la valider. Une fois la séance finie, le bouton de façade reprend la dernière flèche.
 
 Changer de blason remet le score à zéro. Les valeurs sont conservées à l'extinction.
 
@@ -31,7 +48,7 @@ L'appareil se tient USB vers le bas, le pouce sur le bouton de façade, qui est 
 | | Pouce (façade) | Index (côté) |
 |---|---|---|
 | Compteur | +1, appui long : + une volée | -1, appui long (1,5 s) : remise à zéro |
-| Score | choisir la valeur de la flèche, maintenir pour défiler | valider, ou statistiques hors saisie, appui long (1,5 s) : remise à zéro |
+| Score | choisir la valeur de la flèche, maintenir pour défiler | en saisie : valider, appui long (1,5 s) : flèche précédente ; sinon : statistiques, appui long : remise à zéro |
 | Paramètres | changer la valeur | réglage suivant |
 
 Le bouton du côté paume change de mode ; le maintenir 2 s éteint l'appareil.
