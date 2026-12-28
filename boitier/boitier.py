@@ -9,9 +9,14 @@ BACK_Z = FACE + 14.5
 THICKNESS = BACK_Z + BACK
 PALM_X, KEYS_X = -16, 22.7
 KEY_Z, KEY_PITCH = THICKNESS / 2, 21
-KEYS_Y = [END - 15.5, END - 15.5 - KEY_PITCH]
-SCREWS = [(17.1, END - 3.4), (17.1, 3.4), (-10.6, 3.4)]
-CORD = (0, 3)
+HANDS = {
+    "droitier": dict(
+        keys=[END - 15.5, END - 15.5 - KEY_PITCH], cord=(0, 3),
+        screws=[(17.1, END - 3.4), (17.1, 3.4), (-10.6, 3.4)], ribs=[(0, 3.5), (19.8, 24.7)]),
+    "gaucher": dict(
+        keys=[15.5, 15.5 + KEY_PITCH], cord=(16.6, END - 3.3),
+        screws=[(17.1, END - 12), (17.1, 3.4), (-10.6, 3.4)], ribs=[(3, 6), (26, 31)]),
+}
 POWER_Y, POWER_Z = DEV_Y0 + 38.6, FACE + 6
 HOOKS = [(DEV_Y0 + 17, DEV_Y0 + 28), (DEV_Y0 + 42.6, DEV_Y0 + 44.9)]
 
@@ -35,21 +40,21 @@ def outer(h, face):
     return slab(END + WALL, 0.8).intersect(slab(END + 20, 1.4))
 
 
-def shell():
+def shell(hand):
     s = outer(BACK_Z, "<Z")
     s = s.cut(block(PALM_X + WALL, KEYS_X - WALL, 0, END, FACE, BACK_Z + 1).edges("|Z").fillet(3.2))
-    for x, y in SCREWS:
+    for x, y in hand["screws"]:
         s = s.union(cyl(6.6, x, y, FACE - 0.5, BACK_Z).intersect(outer(BACK_Z, "<Z")))
-    s = s.union(cyl(7.2, *CORD, FACE - 0.5, BACK_Z))
+    s = s.union(cyl(7.2, *hand["cord"], FACE - 0.5, BACK_Z).intersect(outer(BACK_Z, "<Z")))
     s = s.union(block(-12, 12, DEV_Y0 - 1.75, DEV_Y0 - 0.25, FACE - 0.5, FACE + 8))
-    for y0, y1 in ((0, 3.5), (19.8, 24.7)):
+    for y0, y1 in hand["ribs"]:
         s = s.union(block(12.25, 14.25, DEV_Y0 + y0, DEV_Y0 + y1, FACE - 0.5, FACE + 9))
     for y0, y1 in ((8, 14), (30, 33)):
         s = s.union(block(PALM_X + 1, -12.25, DEV_Y0 + y0, DEV_Y0 + y1, FACE - 0.5, FACE + 9))
-    for x, y in SCREWS:
+    for x, y in hand["screws"]:
         s = s.cut(cyl(2.6, x, y, FACE + 2, BACK_Z + 1))
-    s = s.cut(cyl(4, *CORD, -1, BACK_Z + 1))
-    for y in KEYS_Y:
+    s = s.cut(cyl(4, *hand["cord"], -1, BACK_Z + 1))
+    for y in hand["keys"]:
         s = s.cut(block(KEYS_X - 5, KEYS_X + 1, y - 7.05, y + 7.05, KEY_Z - 7.05, BACK_Z + 1))
         s = s.cut(block(KEYS_X - 5, KEYS_X - 1.5, y - 8.5, y + 8.5, KEY_Z - 7.05, BACK_Z + 1))
     window = (cq.Workplane("XY").rect(15.4 + 2 * FACE, 25.6 + 2 * FACE)
@@ -63,7 +68,7 @@ def shell():
     return s
 
 
-def back():
+def back(hand):
     s = outer(BACK, ">Z").translate((0, 0, BACK_Z))
     for y0, y1 in HOOKS:
         s = s.union(block(-14, -12.7, y0, y1, 13, BACK_Z + 0.5)).union(block(-14.8, -13.5, y0, y1, 13, 14.3))
@@ -71,8 +76,8 @@ def back():
         s = s.union(block(-6, 6, y, y + 4, FACE + DEV_T + 0.15, BACK_Z + 0.5))
     tongue = block(PALM_X, PALM_X + WALL, POWER_Y - 2.5, POWER_Y + 2.5, POWER_Z, BACK_Z + 0.5)
     s = s.union(tongue.cut(rod(5.5, PALM_X - 1, PALM_X + 5)))
-    s = s.cut(cyl(4, *CORD, BACK_Z - 1, THICKNESS + 1))
-    for x, y in SCREWS:
+    s = s.cut(cyl(4, *hand["cord"], BACK_Z - 1, THICKNESS + 1))
+    for x, y in hand["screws"]:
         s = s.cut(cyl(3.4, x, y, BACK_Z - 1, THICKNESS + 1))
         cone = cq.Workplane("XY").circle(1.7).workplane(offset=1.6).circle(3.3).loft()
         s = s.cut(cone.translate((x, y, THICKNESS - 1.6)))
@@ -111,16 +116,16 @@ def on_side(part, y, travel=0):
         (0, 0, 0), (1, 0, 0), 180).rotate((0, 0, 0), (0, 0, 1), 180).translate((KEYS_X - travel, y, KEY_Z))
 
 
-def assembly(cap="bas", travel=0):
+def assembly(hand, cap="standard", travel=0):
     parts = {
-        "coque": shell(), "dos": back(), "poussoir": power_button(),
+        "coque": shell(hand), "dos": back(hand), "poussoir": power_button(),
         "stick": block(-12, 12, DEV_Y0, DEV_Y0 + DEV_L, FACE, FACE + DEV_T).edges("|Z").fillet(3),
         "bouton_B": block(12, 12.3, DEV_Y0 + 13, DEV_Y0 + 18.5, FACE + 2.5, FACE + 10),
         "bouton_C": block(-12.3, -12, DEV_Y0 + 36, DEV_Y0 + 41.2, FACE + 2.5, FACE + 10),
         "dupont": block(-10.2, 10.2, DEV_Y0 - 14, DEV_Y0, FACE + 10.4, FACE + 13),
         "prise_usb": block(-6, 6, DEV_Y0 + DEV_L + 0.1, END + 25, 1.15, 8.15).edges("|Y").fillet(2.4),
     }
-    for n, y in zip(("haut", "bas"), KEYS_Y):
+    for n, y in zip(("haut", "bas"), hand["keys"]):
         parts[f"switch_{n}"] = on_side(switch(), y)
         c = low_cap().translate((0, 0, -12.1)) if cap == "bas" else standard_cap()
         parts[f"touche_{n}"] = on_side(c, y, travel)
@@ -141,10 +146,12 @@ def collisions(solids, label, ignore):
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent
     parts = {
-        "coque": shell(), "dos": back().rotate((0, 0, 0), (1, 0, 0), 180),
         "poussoir_power": power_button().rotate((0, 0, 0), (0, 1, 0), 90),
         "capuchon_bas": low_cap(), "capuchon_bas_repere": low_cap(True),
     }
+    for name, hand in HANDS.items():
+        parts[f"coque_{name}"] = shell(hand)
+        parts[f"dos_{name}"] = back(hand).rotate((0, 0, 0), (1, 0, 0), 180)
     for n, part in parts.items():
         assert part.val().isValid() and part.solids().size() == 1, n
         part = part.translate((0, 0, -part.val().BoundingBox().zmin))
@@ -152,9 +159,11 @@ def main():
             (out / kind).mkdir(parents=True, exist_ok=True)
         cq.exporters.export(part, str(out / "stl" / f"{n}.stl"), tolerance=0.05, angularTolerance=0.15)
         cq.exporters.export(part, str(out / "step" / f"{n}.step"))
-    for cap in ("bas", "standard"):
-        collisions(assembly(cap), cap, lambda a, b: False)
-        collisions(assembly(cap, 4), f"{cap} enfonce", lambda a, b: "touche" not in a + b or "switch" in a + b)
+    for name, hand in HANDS.items():
+        for cap in ("bas", "standard"):
+            collisions(assembly(hand, cap), f"{name} {cap}", lambda a, b: False)
+            collisions(assembly(hand, cap, 4), f"{name} {cap} enfonce",
+                       lambda a, b: "touche" not in a + b or "switch" in a + b)
     print("termine", KEYS_X - PALM_X, END + 2 * WALL, THICKNESS)
 
 
