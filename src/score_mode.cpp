@@ -13,8 +13,6 @@ const char *ScoreMode::name() const
 {
     switch (view)
     {
-    case View::Export:
-        return "Export";
     case View::Summary:
         return ScoreStats::pageName(ScoreStats::SUMMARY);
     case View::Spread:
@@ -50,14 +48,6 @@ bool ScoreMode::undoLastArrow()
     return true;
 }
 
-void ScoreMode::drawExport() const
-{
-    gfx().fillRect(0, 28, SCREEN_WIDTH, 137, WHITE);
-    gfx().qrcode(stats.exportText().c_str(), 3, 32, 129, 3, false);
-    drawCentered("À scanner avec", 184, Font::Small, COLOR_TEXT);
-    drawCentered("le téléphone", 204, Font::Small, COLOR_TEXT);
-}
-
 void ScoreMode::load()
 {
     Preferences prefs;
@@ -82,9 +72,6 @@ void ScoreMode::draw()
 {
     switch (view)
     {
-    case View::Export:
-        drawExport();
-        return;
     case View::Summary:
         stats.draw(ScoreStats::SUMMARY);
         return;
@@ -122,7 +109,7 @@ void ScoreMode::draw()
     if (isFinished())
     {
         drawCentered("Séance finie", 140, Font::Small, COLOR_GREEN);
-        drawCentered(stats.isComplete() ? "Côté : export" : "Côté : bilan", 158, Font::Small, COLOR_MUTED);
+        drawCentered("Côté : résumé", 158, Font::Small, COLOR_MUTED);
     }
     else
     {
@@ -209,9 +196,6 @@ bool ScoreMode::onSecondaryPress()
     switch (view)
     {
     case View::Score:
-        view = isFinished() && stats.isComplete() ? View::Export : View::Summary;
-        break;
-    case View::Export:
         view = View::Summary;
         break;
     case View::Summary:

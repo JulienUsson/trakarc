@@ -20,7 +20,6 @@ public:
     virtual void onEnter() {}
     virtual void onExit() {}
     virtual void reset() {}
-    virtual bool keepsScreenOn() const { return false; }
     virtual unsigned long getHoldRepeatIntervalMs() { return 200; }
     virtual unsigned long getHoldThreshold() { return 400; }
 };

@@ -30,8 +30,7 @@ Remettre le score à zéro termine la séance et la range dans l'historique, si 
 30 dernières sont gardées.
 
 Avec un nombre de volées choisi dans « Séance », l'écran affiche la volée en cours sur le total, puis « Séance finie ».
-Un appui court sur le côté affiche alors un QR code : le scanner avec le téléphone prépare un e-mail avec le détail
-des flèches, ou seulement les totaux par volée si la séance est trop longue. Rien n'est envoyé tout seul.
+Un appui court sur le côté affiche alors le résumé.
 
 ![Séance](images/seance.png)
 

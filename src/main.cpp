@@ -9,7 +9,6 @@
 #include "Arduino.h"
 
 const unsigned long DIM_DURATION_MS = 2000;
-const unsigned long KEEP_ON_TIMEOUT_MS = 60000;
 const unsigned long POWER_OFF_HOLD_MS = 2000;
 const unsigned long RESET_HOLD_MS = 1500;
 const unsigned long long AUTO_OFF_TIMEOUT_US = 1800ULL * 1000000ULL;
@@ -167,8 +166,7 @@ void loop()
 
     unsigned long inactiveTime = millis() - lastActivity;
 
-    const unsigned long screenTimeout =
-        modes[currentModeIndex]->keepsScreenOn() ? KEEP_ON_TIMEOUT_MS : settingsMode.getScreenTimeoutMs();
+    const unsigned long screenTimeout = settingsMode.getScreenTimeoutMs();
     if (inactiveTime >= screenTimeout)
     {
         sleep();

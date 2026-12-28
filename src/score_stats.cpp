@@ -68,51 +68,6 @@ void ScoreStats::clear()
     save();
 }
 
-String ScoreStats::exportEnds(bool arrowValues, bool totals) const
-{
-    const unsigned int endSize = settingsMode->getEndSize();
-    String text;
-    for (unsigned int start = 0; start < count; start += endSize)
-    {
-        for (unsigned int i = start; arrowValues && i < count && i < start + endSize; i++)
-        {
-            text += i == start ? "" : "-";
-            text += arrows[i] == 0 && !settingsMode->isHitOrMiss() ? String("X") : String(arrows[i]);
-        }
-        if (totals)
-        {
-            text += arrowValues ? ":" : "";
-            text += String(endTotal(start / endSize));
-        }
-        text += arrowValues ? "%0A" : "-";
-    }
-    return text;
-}
-
-String ScoreStats::exportText() const
-{
-    unsigned int total = 0;
-    for (unsigned int i = 0; i < count; i++)
-    {
-        total += arrows[i];
-    }
-    String header = "mailto:?subject=Trakarc%20";
-    for (const char *c = settingsMode->getTargetTypeLabel(); *c; c++)
-    {
-        header += *c == ' ' ? String("%20") : String(*c);
-    }
-    header += "&body=";
-    header += String(total) + "/" + String(count * settingsMode->getMaxScore()) + "%0A";
-
-    const String detailed = header + exportEnds(true, true);
-    if (detailed.length() <= MAX_EXPORT_LENGTH)
-    {
-        return detailed;
-    }
-    const String arrowsOnly = header + exportEnds(true, false);
-    return arrowsOnly.length() <= MAX_EXPORT_LENGTH ? arrowsOnly : header + exportEnds(false, true);
-}
-
 unsigned int ScoreStats::endTotal(unsigned int end) const
 {
     const unsigned int endSize = settingsMode->getEndSize();

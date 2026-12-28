@@ -20,7 +20,6 @@ public:
     void onEnter() override;
     void onWakeUp() override;
     void reset() override;
-    bool keepsScreenOn() const override { return view == View::Export; }
     const char *name() const override;
     unsigned long getHoldThreshold() override { return 300; }
 
@@ -28,7 +27,6 @@ private:
     enum class View
     {
         Score,
-        Export,
         Summary,
         Spread,
         Ends,
@@ -38,7 +36,6 @@ private:
 
     bool isFinished() const;
     bool undoLastArrow();
-    void drawExport() const;
 
     unsigned int totalScore = 0;
     unsigned int arrowCount = 0;
