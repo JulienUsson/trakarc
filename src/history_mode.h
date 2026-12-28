@@ -38,7 +38,7 @@ private:
     };
 
     static const unsigned int MAX_ENTRIES = 30;
-    static const unsigned int MAX_RECORDS = 24;
+    static const unsigned int MAX_RECORDS = 60;
     static const unsigned int RECORD_MIN_ARROWS = 30;
     static const unsigned int ROWS = 6;
     static const int COUNTS_PAGE = -1;

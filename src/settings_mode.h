@@ -22,6 +22,7 @@ public:
     void load() override;
     void save() override;
     bool onPrimaryPress() override;
+    bool onPrimaryHoldRepeat() override;
     bool onSecondaryPress() override;
     void onEnter() override;
     void onWakeUp() override;
@@ -55,6 +56,8 @@ private:
         RESET_ALL,
         MENU_ITEM_COUNT
     };
+
+    static constexpr uint8_t DISTANCES[] = {0, 10, 15, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70};
 
     MenuItem currentItem = END_SIZE_ITEM;
     TargetType targetType = TARGET_CLASSIQUE;
