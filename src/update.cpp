@@ -1,4 +1,5 @@
 #include "update.h"
+#include "calendar.h"
 #include "keys.h"
 #include "ui.h"
 #include <WiFi.h>
@@ -80,8 +81,12 @@ static bool connectPortal()
     return false;
 }
 
-static esp_err_t captureLocation(esp_http_client_event_t *event)
+static esp_err_t captureHeaders(esp_http_client_event_t *event)
 {
+    if (event->event_id == HTTP_EVENT_ON_HEADER && strcasecmp(event->header_key, "Date") == 0)
+    {
+        setClock(event->header_value);
+    }
     if (event->event_id == HTTP_EVENT_ON_HEADER && strcasecmp(event->header_key, "Location") == 0)
     {
         *static_cast<String *>(event->user_data) = event->header_value;
@@ -97,7 +102,7 @@ static bool fetchLatestVersion(String &version, String &errorDetail)
     config.method = HTTP_METHOD_HEAD;
     config.disable_auto_redirect = true;
     config.crt_bundle_attach = esp_crt_bundle_attach;
-    config.event_handler = captureLocation;
+    config.event_handler = captureHeaders;
     config.user_data = &location;
     config.buffer_size = 4096;
     config.timeout_ms = 15000;
@@ -178,7 +183,9 @@ static void updateOverWifi()
     }
     if (latest == firmwareVersion())
     {
-        showResult("À jour", firmwareVersion(), COLOR_GREEN);
+        const uint16_t day = today();
+        const String detail = String(firmwareVersion()) + (day ? String(" - ") + formatDay(day) : String());
+        showResult("À jour", detail.c_str(), COLOR_GREEN);
         return;
     }
     if (!install(latest))

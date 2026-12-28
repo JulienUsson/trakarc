@@ -40,6 +40,7 @@ private:
     unsigned int arrowCount = 0;
     unsigned int currentArrow = 0;
     bool arrowInProgress = false;
+    uint16_t lastDay = 0;
     View view = View::Score;
     ScoreStats stats;
     SettingsMode *settingsMode = nullptr;

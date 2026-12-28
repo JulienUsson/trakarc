@@ -10,7 +10,7 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
 - **Score** : saisit la valeur de chaque flèche et affiche le total et la volée en cours. Blasons classique (10 à 1), trispot
   (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
 - **Historique** : comptages et séances de score passés.
-- **Paramètres** : taille de volée (2 à 12), séance (libre ou 6, 10, 12, 20 ou 24 volées), blason, luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
+- **Paramètres** : taille de volée (2 à 12), séance (libre ou 6, 10, 12, 20 ou 24 volées), blason, distance (aucune, 18, 25, 30, 50 ou 70 m), luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
 
 Sur l'écran de score, hors saisie d'une flèche, un appui court sur le côté fait défiler trois pages, puis
 revient au score :
@@ -33,10 +33,14 @@ Un appui court sur le côté affiche alors le résumé.
 ### Historique
 
 Remettre à zéro le compteur ou le score range sa valeur dans l'historique, si elle compte au moins une volée. Le bouton
-de façade passe des comptages aux séances de chaque blason déjà utilisé :
+de façade passe des comptages aux séances de chaque blason et distance déjà utilisés :
 
 - **Comptages** : nombre de flèches de chacun, et total cumulé.
-- **Blasons** : points et moyenne de chaque séance, et meilleure moyenne, comptée à partir de 30 flèches.
+- **Blasons** : points et moyenne de chaque séance, et meilleure moyenne, comptée à partir de 30 flèches. Chaque distance a son
+  record.
+
+Chaque ligne porte la date de sa dernière flèche, ou un numéro si l'appareil n'était pas à l'heure. Il se met à l'heure
+par Wi-Fi à chaque « MàJ », même sans nouvelle version, et la garde éteint tant que la batterie n'est pas vide.
 
 Les 30 derniers comptages et les 30 dernières séances sont gardés. Un appui long sur le côté propose d'effacer la liste
 affichée.
@@ -48,7 +52,7 @@ affichée.
 Pendant la saisie d'une flèche, un appui long sur le côté reprend la flèche précédente pour la corriger. Pour la
 supprimer, changer de mode sans la valider. Une fois la séance finie, le bouton de façade reprend la dernière flèche.
 
-Changer de blason remet le score à zéro. Les valeurs sont conservées à l'extinction.
+Changer de blason ou de distance range la séance et remet le score à zéro. Les valeurs sont conservées à l'extinction.
 
 ## Commandes
 

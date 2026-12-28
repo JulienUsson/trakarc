@@ -1,4 +1,5 @@
 #include "counter_mode.h"
+#include "calendar.h"
 #include "history_mode.h"
 #include "settings_mode.h"
 #include "ui.h"
@@ -18,6 +19,7 @@ void CounterMode::load()
     Preferences prefs;
     prefs.begin("counter", true);
     counter = prefs.getUInt("value", 0);
+    lastDay = prefs.getUInt("day", 0);
     prefs.end();
 }
 
@@ -26,6 +28,7 @@ void CounterMode::save()
     Preferences prefs;
     prefs.begin("counter", false);
     prefs.putUInt("value", counter);
+    prefs.putUInt("day", lastDay);
     prefs.end();
 }
 
@@ -38,6 +41,7 @@ void CounterMode::draw()
 bool CounterMode::incrementCounter(unsigned int value)
 {
     counter = (counter + value) % 10000;
+    lastDay = today();
     save();
     return true;
 }
@@ -75,7 +79,7 @@ bool CounterMode::onSecondaryLongPress()
 
 void CounterMode::reset()
 {
-    historyMode->addCount(counter);
+    historyMode->addCount(counter, lastDay);
     counter = 0;
     save();
 }

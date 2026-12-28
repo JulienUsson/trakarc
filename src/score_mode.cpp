@@ -1,4 +1,5 @@
 #include "score_mode.h"
+#include "calendar.h"
 #include "history_mode.h"
 #include "settings_mode.h"
 #include "ui.h"
@@ -56,6 +57,7 @@ void ScoreMode::load()
     prefs.begin("score", true);
     totalScore = prefs.getUInt("total", 0);
     arrowCount = prefs.getUInt("arrows", 0);
+    lastDay = prefs.getUInt("day", 0);
     prefs.end();
     stats.load(arrowCount);
 }
@@ -66,6 +68,7 @@ void ScoreMode::save()
     prefs.begin("score", false);
     prefs.putUInt("total", totalScore);
     prefs.putUInt("arrows", arrowCount);
+    prefs.putUInt("day", lastDay);
     prefs.end();
 }
 
@@ -109,10 +112,12 @@ void ScoreMode::draw()
         drawEnd(138, end, arrowCount - end * endSize, endSize, ends, false);
     }
 
+    const unsigned int distance = settingsMode->getDistance();
+    const String suffix = distance ? String(" à ") + distance + " m" : String();
     if (settingsMode->isHitOrMiss())
     {
         drawCentered(String(totalScore), 72, Font::Huge, COLOR_TEXT);
-        drawCentered(totalScore > 1 ? "touchées" : "touchée", 116, Font::Small, COLOR_MUTED);
+        drawCentered(String(totalScore > 1 ? "touchées" : "touchée") + suffix, 116, Font::Small, COLOR_MUTED);
         drawBar(178, totalScore, arrowCount, COLOR_GREEN);
         drawCentered(String("sur ") + arrowCount, 206, Font::Title, COLOR_TEXT);
         return;
@@ -120,7 +125,7 @@ void ScoreMode::draw()
 
     const unsigned int average = arrowCount == 0 ? 0 : (totalScore * 10 + arrowCount / 2) / arrowCount;
     drawCentered(String(totalScore), 72, Font::Huge, COLOR_TEXT);
-    drawCentered(totalScore > 1 ? "points" : "point", 116, Font::Small, COLOR_MUTED);
+    drawCentered(String(totalScore > 1 ? "points" : "point") + suffix, 116, Font::Small, COLOR_MUTED);
     drawStat(8, "flèches", String(arrowCount));
     drawStat(70, "moyenne", String(average / 10) + "," + (average % 10));
 }
@@ -178,6 +183,7 @@ bool ScoreMode::onSecondaryPress()
         stats.add(currentArrow);
         currentArrow = 0;
         arrowInProgress = false;
+        lastDay = today();
         save();
         return true;
     }
@@ -227,7 +233,7 @@ void ScoreMode::onEnter()
 
 void ScoreMode::reset()
 {
-    historyMode->addScore(totalScore, arrowCount);
+    historyMode->addScore(totalScore, arrowCount, lastDay);
     view = View::Score;
     stats.clear();
     totalScore = 0;
