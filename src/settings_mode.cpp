@@ -132,11 +132,15 @@ void SettingsMode::save()
 
 void SettingsMode::drawMenuItem(MenuItem item, const char *label, const String &value)
 {
+    if ((item < DEVICE_ITEMS) != (currentItem < DEVICE_ITEMS))
+    {
+        return;
+    }
     const bool selected = currentItem == item;
     const int y = itemY(item);
-    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 18, 6, selected ? COLOR_ACCENT : COLOR_SURFACE);
-    drawText(label, 12, y + 9, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
-    drawText(value, SCREEN_WIDTH - 12, y + 9, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
+    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 28, 8, selected ? COLOR_ACCENT : COLOR_SURFACE);
+    drawText(label, 12, y + 14, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
+    drawText(value, SCREEN_WIDTH - 12, y + 14, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
 }
 
 void SettingsMode::draw()
@@ -146,7 +150,10 @@ void SettingsMode::draw()
     const unsigned int ends = getSessionEnds();
     drawMenuItem(SESSION_ITEM, "Séance", ends ? String(ends) + " x " + String(endSize) : String("Libre"));
     drawMenuItem(TARGET_TYPE_ITEM, "", getTargetTypeLabel(targetType));
-    drawTarget(22, itemY(TARGET_TYPE_ITEM) + 9, 7);
+    if (currentItem < DEVICE_ITEMS)
+    {
+        drawTarget(24, itemY(TARGET_TYPE_ITEM) + 14, 10);
+    }
     const unsigned int distance = getDistance();
     drawMenuItem(DISTANCE_ITEM, "Distance", distance ? String(distance) + " m" : String("Aucune"));
     drawMenuItem(BRIGHTNESS_ITEM, "Luminosité", String(brightnessLevel + 1));
@@ -154,6 +161,7 @@ void SettingsMode::draw()
     drawMenuItem(HAND_ITEM, "Main", leftHanded ? "Gauche" : "Droite");
     drawMenuItem(UPDATE_ITEM, "MàJ", firmwareVersion());
     drawMenuItem(RESET_ALL, resetDone ? "Remis à zéro" : "Remise à zéro", "");
+    drawText(currentItem < DEVICE_ITEMS ? "1/2" : "2/2", SCREEN_WIDTH - 8, 233, Font::Small, COLOR_MUTED, middle_right);
 }
 
 bool SettingsMode::onPrimaryPress()
@@ -231,6 +239,13 @@ void SettingsMode::onWakeUp()
 bool SettingsMode::onSecondaryPress()
 {
     currentItem = (MenuItem)((currentItem + 1) % MENU_ITEM_COUNT);
+    resetDone = false;
+    return true;
+}
+
+bool SettingsMode::onSecondaryLongPress()
+{
+    currentItem = currentItem < DEVICE_ITEMS ? BRIGHTNESS_ITEM : PROFILE_ITEM;
     resetDone = false;
     return true;
 }

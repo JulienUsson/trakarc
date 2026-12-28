@@ -10,7 +10,8 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
 - **Score** : saisit la valeur de chaque flèche et affiche le total et la volée en cours. Blasons classique (10 à 1), trispot
   (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
 - **Historique** : comptages et séances de score passés.
-- **Paramètres** : profil (1 à 3), taille de volée (2 à 12), séance (libre ou 6, 10, 12, 20 ou 24 volées), blason, distance (aucune, 18 m, ou de 10 à 70 m de 5 en 5), luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
+- **Profil** : profil (1 à 3), taille de volée (2 à 12), séance (libre ou 6, 10, 12, 20 ou 24 volées), blason, distance (aucune, 18 m, ou de 10 à 70 m de 5 en 5), remise à zéro.
+- **Paramètres**, deuxième page du même onglet : luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour.
 
 Sur l'écran de score, hors saisie d'une flèche, un appui court sur le côté fait défiler trois pages, puis
 revient au score :
@@ -72,7 +73,7 @@ L'appareil se tient USB vers le bas, le pouce sur le bouton de façade, qui est 
 | Compteur | +1, appui long : + une volée | -1, appui long (1,5 s) : remise à zéro |
 | Score | choisir la valeur de la flèche, maintenir pour défiler | en saisie : valider, appui long (1,5 s) : flèche précédente ; sinon : statistiques, appui long : remise à zéro |
 | Historique | liste suivante | entrées plus anciennes, appui long : effacer la liste |
-| Paramètres | changer la valeur, maintenir pour faire défiler la volée ou la distance | réglage suivant |
+| Profil et paramètres | changer la valeur, maintenir pour faire défiler la volée ou la distance | réglage suivant, appui long : autre page |
 
 Le bouton du côté paume change de mode ; le maintenir 2 s éteint l'appareil.
 
@@ -113,7 +114,7 @@ pio run --target upload
 La première installation se fait par USB. Un appareil déjà équipé d'une version sans mise à jour Wi-Fi doit
 aussi passer une fois par l'USB, car le découpage de la mémoire change ; scores et réglages sont conservés.
 
-Ensuite, dans Paramètres, choisir « MàJ » et appuyer sur le bouton de façade :
+Ensuite, à la page Paramètres, choisir « MàJ » et appuyer sur le bouton de façade :
 
 1. La première fois, scanner le QR code avec un téléphone. Il rejoint le réseau `Trakarc`, où une page permet
    de choisir le Wi-Fi et de saisir son mot de passe. L'appareil le retient.
