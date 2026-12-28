@@ -17,8 +17,8 @@ static gpio_num_t palmPin(bool leftHanded)
 void updateKeys(bool leftHanded)
 {
     const unsigned long now = millis();
-    primaryKey.setRawState(now, digitalRead(indexPin(leftHanded)) == LOW);
-    secondaryKey.setRawState(now, digitalRead(FRONT_BUTTON_PIN) == LOW);
+    primaryKey.setRawState(now, digitalRead(FRONT_BUTTON_PIN) == LOW);
+    secondaryKey.setRawState(now, digitalRead(indexPin(leftHanded)) == LOW);
     modeKey.setRawState(now, digitalRead(palmPin(leftHanded)) == LOW);
 }
 

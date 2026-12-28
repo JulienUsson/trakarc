@@ -17,7 +17,6 @@ public:
     bool onSecondaryLongPress() override;
     void onEnter() override;
     void reset() override;
-    const char *key() override { return "B"; }
     const char *name() const override;
     unsigned long getHoldThreshold() override { return 300; }
 

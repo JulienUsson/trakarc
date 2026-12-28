@@ -2,20 +2,22 @@
 
 Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, utilisable d'une seule main.
 
+![Écrans](images/interface.png)
+
 ## Modes
 
 - **Compteur** : compte les flèches, une par une ou par volée.
 - **Score** : saisit la valeur de chaque flèche et affiche le total. Blasons classique (10 à 1), trispot
-  (10 à 6) et campagne (6 à 1). `X` compte pour 0.
-- **Paramètres** : remise à zéro, blason, taille de volée (2 à 12), luminosité, main, mise à jour.
+  (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
+- **Paramètres** : taille de volée (2 à 12), blason, luminosité, main, mise à jour, remise à zéro.
 
 Changer de blason remet le score à zéro. Les valeurs sont conservées à l'extinction.
 
 ## Commandes
 
-L'appareil se tient USB vers le bas, le pouce sur le bouton de façade et l'index sur le côté.
+L'appareil se tient USB vers le bas, le pouce sur le bouton de façade, qui est le principal, et l'index sur le côté.
 
-| | Index (côté) | Pouce (façade) |
+| | Pouce (façade) | Index (côté) |
 |---|---|---|
 | Compteur | +1, appui long : + une volée | -1, appui long (1,5 s) : remise à zéro |
 | Score | choisir la valeur de la flèche, maintenir pour défiler | valider, appui long (1,5 s) : remise à zéro |
@@ -60,7 +62,7 @@ pio run --target upload
 La première installation se fait par USB. Un appareil déjà équipé d'une version sans mise à jour Wi-Fi doit
 aussi passer une fois par l'USB, car le découpage de la mémoire change ; scores et réglages sont conservés.
 
-Ensuite, dans Paramètres, choisir « Mise a jour » et appuyer avec l'index :
+Ensuite, dans Paramètres, choisir « MàJ » et appuyer sur le bouton de façade :
 
 1. La première fois, scanner le QR code avec un téléphone. Il rejoint le réseau `Trakarc`, où une page permet
    de choisir le Wi-Fi et de saisir son mot de passe. L'appareil le retient.
@@ -74,3 +76,9 @@ USB, il faut au moins 20 % de batterie.
 Changer le numéro dans le fichier [`VERSION`](VERSION), par exemple `v1.0.2`, et fusionner sur `master`. GitHub
 Actions compile alors le firmware, puis crée le tag et la release, que les appareils trouvent aussitôt. C'est
 faisable depuis un téléphone, avec l'éditeur de GitHub.
+
+## Police
+
+L'interface utilise [Barlow Semi Condensed](https://github.com/jpt/barlow), sous licence
+[OFL](fonts/OFL.txt). `src/font_data.*` est généré à partir des fichiers TTF par
+`python fonts/make_fonts.py <dossier>` (Pillow requis).

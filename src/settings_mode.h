@@ -13,6 +13,7 @@ public:
         TARGET_CLASSIQUE = 0,
         TARGET_TRISPOT,
         TARGET_FIELD,
+        TARGET_HIT_OR_MISS,
         TARGET_TYPE_COUNT
     };
 
@@ -24,9 +25,9 @@ public:
     bool onSecondaryPress() override;
     void onEnter() override;
     void onWakeUp() override;
-    const char *key() override { return "C"; }
-    const char *name() const override { return "Parametres"; }
+    const char *name() const override { return "Paramètres"; }
     TargetType getTargetType() const { return targetType; }
+    bool isHitOrMiss() const { return targetType == TARGET_HIT_OR_MISS; }
     const char *getTargetTypeLabel() const;
     unsigned int getMaxScore() const;
     unsigned int getMinScore() const;
@@ -39,23 +40,24 @@ public:
 private:
     enum MenuItem
     {
-        RESET_ALL = 0,
+        END_SIZE_ITEM = 0,
         TARGET_TYPE_ITEM,
-        END_SIZE_ITEM,
         BRIGHTNESS_ITEM,
         HAND_ITEM,
         UPDATE_ITEM,
+        RESET_ALL,
         MENU_ITEM_COUNT
     };
 
-    MenuItem currentItem = RESET_ALL;
+    MenuItem currentItem = END_SIZE_ITEM;
     TargetType targetType = TARGET_CLASSIQUE;
     unsigned int endSize = 6;
     unsigned int brightnessLevel = 2;
     bool leftHanded = false;
+    bool resetDone = false;
     CounterMode *counterMode = nullptr;
     ScoreMode *scoreMode = nullptr;
 
     static const char *getTargetTypeLabel(TargetType type);
-    void drawMenuItem(int y, MenuItem item, const char *label, const String &value);
+    void drawMenuItem(MenuItem item, const char *label, const String &value);
 };
