@@ -8,8 +8,7 @@
 #include "update.h"
 #include "Arduino.h"
 
-const unsigned long DIM_TIMEOUT_MS = 3000;
-const unsigned long SLEEP_TIMEOUT_MS = 2000;
+const unsigned long DIM_DURATION_MS = 2000;
 const unsigned long POWER_OFF_HOLD_MS = 2000;
 const unsigned long RESET_HOLD_MS = 1500;
 const unsigned long long AUTO_OFF_TIMEOUT_US = 1800ULL * 1000000ULL;
@@ -167,11 +166,12 @@ void loop()
 
     unsigned long inactiveTime = millis() - lastActivity;
 
-    if (inactiveTime >= (SLEEP_TIMEOUT_MS + DIM_TIMEOUT_MS))
+    const unsigned long screenTimeout = settingsMode.getScreenTimeoutMs();
+    if (inactiveTime >= screenTimeout)
     {
         sleep();
     }
-    else if (inactiveTime >= DIM_TIMEOUT_MS && !isDimmed)
+    else if (inactiveTime >= screenTimeout - DIM_DURATION_MS && !isDimmed)
     {
         M5.Display.setBrightness(settingsMode.getDimBrightness());
         isDimmed = true;

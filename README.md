@@ -9,7 +9,7 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
 - **Compteur** : compte les flèches, une par une ou par volée.
 - **Score** : saisit la valeur de chaque flèche et affiche le total. Blasons classique (10 à 1), trispot
   (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
-- **Paramètres** : taille de volée (2 à 12), blason, luminosité, main, mise à jour, remise à zéro.
+- **Paramètres** : taille de volée (2 à 12), blason, luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
 
 Changer de blason remet le score à zéro. Les valeurs sont conservées à l'extinction.
 
@@ -35,7 +35,7 @@ Le réglage « Main » échange les deux côtés :
 Pour allumer, maintenir 2 s le bouton gauche (C), quelle que soit la main ; continuer à maintenir 1 s de
 plus remet tout à zéro. Maintenir ce même bouton 6 s coupe toujours l'alimentation.
 
-L'écran baisse après 3 s sans appui et s'éteint après 5 s. Le premier appui le rallume sans rien compter.
+Sans appui, l'écran s'éteint après 5 s, ou selon le réglage « Écran » ; il baisse 2 s avant. Le premier appui le rallume sans rien compter.
 Après 30 min de veille, l'appareil s'éteint.
 
 ## Boîtier
