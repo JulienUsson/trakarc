@@ -98,6 +98,7 @@ void SettingsMode::load()
     targetType = (TargetType)prefs.getUInt("target", TARGET_CLASSIQUE);
     endSize = prefs.getUInt("endSize", 6);
     brightnessLevel = prefs.getUInt("bright", 2);
+    screenTimeoutLevel = prefs.getUInt("screenOff", 0);
     leftHanded = prefs.getBool("leftHand", false);
     prefs.end();
 }
@@ -109,6 +110,7 @@ void SettingsMode::save()
     prefs.putUInt("target", targetType);
     prefs.putUInt("endSize", endSize);
     prefs.putUInt("bright", brightnessLevel);
+    prefs.putUInt("screenOff", screenTimeoutLevel);
     prefs.putBool("leftHand", leftHanded);
     prefs.end();
 }
@@ -116,18 +118,19 @@ void SettingsMode::save()
 void SettingsMode::drawMenuItem(MenuItem item, const char *label, const String &value)
 {
     const bool selected = currentItem == item;
-    const int y = 28 + item * 33;
-    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 30, 8, selected ? COLOR_ACCENT : COLOR_SURFACE);
-    drawText(label, 12, y + 15, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
-    drawText(value, SCREEN_WIDTH - 12, y + 15, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
+    const int y = itemY(item);
+    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 26, 8, selected ? COLOR_ACCENT : COLOR_SURFACE);
+    drawText(label, 12, y + 13, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
+    drawText(value, SCREEN_WIDTH - 12, y + 13, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
 }
 
 void SettingsMode::draw()
 {
     drawMenuItem(END_SIZE_ITEM, "Volée", String(endSize));
     drawMenuItem(TARGET_TYPE_ITEM, "", getTargetTypeLabel(targetType));
-    drawTarget(22, 28 + TARGET_TYPE_ITEM * 33 + 15, 10);
+    drawTarget(22, itemY(TARGET_TYPE_ITEM) + 13, 10);
     drawMenuItem(BRIGHTNESS_ITEM, "Luminosité", String(brightnessLevel + 1));
+    drawMenuItem(SCREEN_TIMEOUT_ITEM, "Écran", String(getScreenTimeoutMs() / 1000) + " s");
     drawMenuItem(HAND_ITEM, "Main", leftHanded ? "Gauche" : "Droite");
     drawMenuItem(UPDATE_ITEM, "MàJ", firmwareVersion());
     drawMenuItem(RESET_ALL, resetDone ? "Remis à zéro" : "Remise à zéro", "");
@@ -151,6 +154,10 @@ bool SettingsMode::onPrimaryPress()
     case BRIGHTNESS_ITEM:
         brightnessLevel = (brightnessLevel + 1) % 3;
         M5.Display.setBrightness(getBrightness());
+        save();
+        return true;
+    case SCREEN_TIMEOUT_ITEM:
+        screenTimeoutLevel = (screenTimeoutLevel + 1) % 4;
         save();
         return true;
     case HAND_ITEM:
@@ -197,4 +204,10 @@ uint8_t SettingsMode::getDimBrightness() const
 {
     const uint8_t levels[] = {1, 30, 60};
     return levels[brightnessLevel];
+}
+
+unsigned long SettingsMode::getScreenTimeoutMs() const
+{
+    const unsigned long levels[] = {5000, 15000, 30000, 60000};
+    return levels[screenTimeoutLevel];
 }

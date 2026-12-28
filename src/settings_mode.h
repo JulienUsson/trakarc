@@ -36,6 +36,7 @@ public:
     bool isLeftHanded() const { return leftHanded; }
     uint8_t getBrightness() const;
     uint8_t getDimBrightness() const;
+    unsigned long getScreenTimeoutMs() const;
 
 private:
     enum MenuItem
@@ -43,6 +44,7 @@ private:
         END_SIZE_ITEM = 0,
         TARGET_TYPE_ITEM,
         BRIGHTNESS_ITEM,
+        SCREEN_TIMEOUT_ITEM,
         HAND_ITEM,
         UPDATE_ITEM,
         RESET_ALL,
@@ -53,11 +55,13 @@ private:
     TargetType targetType = TARGET_CLASSIQUE;
     unsigned int endSize = 6;
     unsigned int brightnessLevel = 2;
+    unsigned int screenTimeoutLevel = 0;
     bool leftHanded = false;
     bool resetDone = false;
     CounterMode *counterMode = nullptr;
     ScoreMode *scoreMode = nullptr;
 
     static const char *getTargetTypeLabel(TargetType type);
+    static int itemY(MenuItem item) { return 27 + item * 28; }
     void drawMenuItem(MenuItem item, const char *label, const String &value);
 };
