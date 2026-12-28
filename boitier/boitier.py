@@ -11,11 +11,11 @@ PALM_X, KEYS_X = -16, 22.7
 KEY_Z, KEY_PITCH = THICKNESS / 2, 21
 HANDS = {
     "droitier": dict(
-        keys=[END - 15.5, END - 15.5 - KEY_PITCH], cord=(0, 3),
+        keys=[END - 15.5, END - 15.5 - KEY_PITCH],
         screws=[(17.1, END - 3.4), (17.1, 3.4), (-10.6, 3.4)], ribs=[(0, 3.5), (19.8, 24.7)]),
     "gaucher": dict(
-        keys=[15.5, 15.5 + KEY_PITCH], cord=(16.6, END - 3.3),
-        screws=[(17.1, END - 12), (17.1, 3.4), (-10.6, 3.4)], ribs=[(3, 6), (26, 31)]),
+        keys=[15.5, 15.5 + KEY_PITCH],
+        screws=[(17.1, END - 3.4), (17.1, 3.4), (-10.6, 3.4)], ribs=[(3, 6), (26, 31)]),
 }
 POWER_Y, POWER_Z = DEV_Y0 + 38.6, FACE + 6
 HOOKS = [(DEV_Y0 + 17, DEV_Y0 + 28), (DEV_Y0 + 42.6, DEV_Y0 + 44.9)]
@@ -45,7 +45,6 @@ def shell(hand):
     s = s.cut(block(PALM_X + WALL, KEYS_X - WALL, 0, END, FACE, BACK_Z + 1).edges("|Z").fillet(3.2))
     for x, y in hand["screws"]:
         s = s.union(cyl(6.6, x, y, FACE - 0.5, BACK_Z).intersect(outer(BACK_Z, "<Z")))
-    s = s.union(cyl(7.2, *hand["cord"], FACE - 0.5, BACK_Z).intersect(outer(BACK_Z, "<Z")))
     s = s.union(block(-12, 12, DEV_Y0 - 1.75, DEV_Y0 - 0.25, FACE - 0.5, FACE + 8))
     for y0, y1 in hand["ribs"]:
         s = s.union(block(12.25, 14.25, DEV_Y0 + y0, DEV_Y0 + y1, FACE - 0.5, FACE + 9))
@@ -53,7 +52,6 @@ def shell(hand):
         s = s.union(block(PALM_X + 1, -12.25, DEV_Y0 + y0, DEV_Y0 + y1, FACE - 0.5, FACE + 9))
     for x, y in hand["screws"]:
         s = s.cut(cyl(2.6, x, y, FACE + 2, BACK_Z + 1))
-    s = s.cut(cyl(4, *hand["cord"], -1, BACK_Z + 1))
     for y in hand["keys"]:
         s = s.cut(block(KEYS_X - 5, KEYS_X + 1, y - 7.05, y + 7.05, KEY_Z - 7.05, BACK_Z + 1))
         s = s.cut(block(KEYS_X - 5, KEYS_X - 1.5, y - 8.5, y + 8.5, KEY_Z - 7.05, BACK_Z + 1))
@@ -76,7 +74,6 @@ def back(hand):
         s = s.union(block(-6, 6, y, y + 4, FACE + DEV_T + 0.15, BACK_Z + 0.5))
     tongue = block(PALM_X, PALM_X + WALL, POWER_Y - 2.5, POWER_Y + 2.5, POWER_Z, BACK_Z + 0.5)
     s = s.union(tongue.cut(rod(5.5, PALM_X - 1, PALM_X + 5)))
-    s = s.cut(cyl(4, *hand["cord"], BACK_Z - 1, THICKNESS + 1))
     for x, y in hand["screws"]:
         s = s.cut(cyl(3.4, x, y, BACK_Z - 1, THICKNESS + 1))
         cone = cq.Workplane("XY").circle(1.7).workplane(offset=1.6).circle(3.3).loft()

@@ -5,8 +5,7 @@
 | ![droitier](images/rendu_droitier.png) | ![gaucher](images/rendu_gaucher.png) |
 
 Boîtier de 39 × 73 × 18,5 mm, environ 54 mm de large avec des capuchons de clavier standard. Il se tient
-dans la paume, écran visible, et les deux touches latérales se pressent avec l'index et le majeur. Un trou
-de 4 mm reçoit une dragonne.
+dans la paume, écran visible, et les deux touches latérales se pressent avec l'index et le majeur.
 
 - **Droitier** : tenu dans la main droite, touches à gauche, USB en haut.
 - **Gaucher** : tenu dans la main gauche, touches à droite, USB en bas. Choisir « Main : gauche » dans les
