@@ -2,10 +2,11 @@ import sys
 from pathlib import Path
 import cadquery as cq
 
-FACE, WALL, BACK = 2, 1.8, 2
+FACE, WALL, BACK = 1.2, 1.8, 1.2
+BOSS = 1.2
 DEV_T, DEV_Y0, DEV_L = 13.5, 21, 48
 END = DEV_Y0 + DEV_L + 0.25
-BACK_Z = FACE + 14.5
+BACK_Z = FACE + DEV_T + 0.1
 THICKNESS = BACK_Z + BACK
 PALM_X, KEYS_X = -16, 22.7
 KEY_Z, KEY_PITCH = THICKNESS / 2, 21
@@ -37,14 +38,14 @@ def outer(h, face):
     def slab(y1, chamfer):
         s = block(PALM_X, KEYS_X, -WALL, y1, 0, h).edges("|Z").fillet(5)
         return s.faces(face).edges().chamfer(chamfer)
-    return slab(END + WALL, 0.8).intersect(slab(END + 20, 1.4))
+    return slab(END + WALL, 0.7).intersect(slab(END + 20, 0.9))
 
 
 def shell(hand):
     s = outer(BACK_Z, "<Z")
     s = s.cut(block(PALM_X + WALL, KEYS_X - WALL, 0, END, FACE, BACK_Z + 1).edges("|Z").fillet(3.2))
     for x, y in hand["screws"]:
-        s = s.union(cyl(6.6, x, y, FACE - 0.5, BACK_Z).intersect(outer(BACK_Z, "<Z")))
+        s = s.union(cyl(6.6, x, y, FACE - 0.5, BACK_Z - BOSS).intersect(outer(BACK_Z, "<Z")))
     s = s.union(block(-12, 12, DEV_Y0 - 1.75, DEV_Y0 - 0.25, FACE - 0.5, FACE + 8))
     for y0, y1 in hand["ribs"]:
         s = s.union(block(12.25, 14.25, DEV_Y0 + y0, DEV_Y0 + y1, FACE - 0.5, FACE + 9))
@@ -58,24 +59,27 @@ def shell(hand):
     window = (cq.Workplane("XY").rect(15.4 + 2 * FACE, 25.6 + 2 * FACE)
               .workplane(offset=FACE).rect(15.4, 25.6).loft().translate((0, DEV_Y0 + 16, 0)))
     s = s.cut(window)
-    s = s.cut(block(-7, 7, END - 0.5, END + WALL + 1, 1, FACE + 6.3).edges("|Y").fillet(2.5))
+    s = s.cut(block(-7, 7, END - 0.4, END + WALL + 1, -1, FACE + 6.4).edges("|Y and >Z").fillet(2.5))
     s = s.cut(rod(5.4, PALM_X - 1, PALM_X + WALL + 0.5)).cut(
         block(PALM_X - 1, PALM_X + WALL + 0.5, POWER_Y - 2.7, POWER_Y + 2.7, POWER_Z, BACK_Z + 1))
     for y0, y1 in HOOKS:
-        s = s.cut(block(PALM_X + 0.8, PALM_X + WALL + 0.1, y0 - 0.3, y1 + 0.3, 12.8, 14.7))
+        s = s.cut(block(PALM_X + 0.8, PALM_X + WALL + 0.1, y0 - 0.3, y1 + 0.3, BACK_Z - 3.7, BACK_Z - 1.8))
     return s
 
 
 def back(hand):
     s = outer(BACK, ">Z").translate((0, 0, BACK_Z))
     for y0, y1 in HOOKS:
-        s = s.union(block(-14, -12.7, y0, y1, 13, BACK_Z + 0.5)).union(block(-14.8, -13.5, y0, y1, 13, 14.3))
-    for y in (DEV_Y0 + 11, DEV_Y0 + 32):
-        s = s.union(block(-6, 6, y, y + 4, FACE + DEV_T + 0.15, BACK_Z + 0.5))
+        s = s.union(block(-14, -12.7, y0, y1, BACK_Z - 3.5, BACK_Z + 0.5)).union(block(-14.8, -13.5, y0, y1, BACK_Z - 3.5, BACK_Z - 2.2))
+    for y in hand["keys"]:
+        s = s.cut(block(KEYS_X - 5.3, KEYS_X + 1, y - 7.05, y + 7.05, BACK_Z - 1, KEY_Z + 7.05))
     tongue = block(PALM_X, PALM_X + WALL, POWER_Y - 2.5, POWER_Y + 2.5, POWER_Z, BACK_Z + 0.5)
     s = s.union(tongue.cut(rod(5.5, PALM_X - 1, PALM_X + 5)))
     for x, y in hand["screws"]:
-        s = s.cut(cyl(3.4, x, y, BACK_Z - 1, THICKNESS + 1))
+        boss = cyl(6.4, x, y, BACK_Z - BOSS + 0.05, BACK_Z + 0.2)
+        room = block(PALM_X + WALL + 0.15, KEYS_X - WALL - 0.15, 0.15, END - 0.15, 0, THICKNESS).edges("|Z").fillet(3.1)
+        s = s.union(boss.intersect(room))
+        s = s.cut(cyl(3.4, x, y, BACK_Z - 5, THICKNESS + 1))
         cone = cq.Workplane("XY").circle(1.7).workplane(offset=1.6).circle(3.3).loft()
         s = s.cut(cone.translate((x, y, THICKNESS - 1.6)))
     return s
@@ -120,7 +124,7 @@ def assembly(hand, cap="standard", travel=0):
         "bouton_B": block(12, 12.3, DEV_Y0 + 13, DEV_Y0 + 18.5, FACE + 2.5, FACE + 10),
         "bouton_C": block(-12.3, -12, DEV_Y0 + 36, DEV_Y0 + 41.2, FACE + 2.5, FACE + 10),
         "dupont": block(-10.2, 10.2, DEV_Y0 - 14, DEV_Y0, FACE + 10.4, FACE + 13),
-        "prise_usb": block(-6, 6, DEV_Y0 + DEV_L + 0.1, END + 25, 1.15, 8.15).edges("|Y").fillet(2.4),
+        "prise_usb": block(-6, 6, DEV_Y0 + DEV_L + 0.1, END + 25, FACE - 0.85, FACE + 6.15).edges("|Y").fillet(2.4),
     }
     for n, y in zip(("haut", "bas"), hand["keys"]):
         parts[f"switch_{n}"] = on_side(switch(), y)

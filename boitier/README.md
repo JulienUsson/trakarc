@@ -4,7 +4,7 @@
 |---|---|
 | ![droitier](images/rendu_droitier.png) | ![gaucher](images/rendu_gaucher.png) |
 
-Boîtier de 39 × 73 × 18,5 mm, environ 54 mm de large avec des capuchons de clavier standard. Il se tient
+Boîtier de 39 × 73 × 16 mm, environ 54 mm de large avec des capuchons de clavier standard. Il se tient
 dans la paume, écran visible, et les deux touches latérales se pressent avec l'index et le majeur.
 
 - **Droitier** : tenu dans la main droite, touches à gauche, USB en haut.
@@ -21,7 +21,8 @@ dans la paume, écran visible, et les deux touches latérales se pressent avec l
 | Capuchon bas, facultatif, dépasse de 3 mm de moins | `stl/capuchon_bas.stl` | dessus sur le plateau |
 | Capuchon bas avec creux, pour repérer la touche principale | `stl/capuchon_bas_repere.stl` | dessus sur le plateau |
 
-PLA ou PETG, couches de 0,2 mm (0,12 mm pour les capuchons), 3 périmètres. Les fichiers sont déjà orientés.
+PETG conseillé, façade et dos ne font que 1,2 mm. Couches de 0,2 mm (0,12 mm pour les capuchons),
+3 périmètres, remplissage à 100 %. Les fichiers sont déjà orientés.
 Imprimer d'abord le dos, puis la coque, et vérifier que les Gateron se glissent dans ses encoches avant de souder.
 
 ## Matériel
