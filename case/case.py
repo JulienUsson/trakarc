@@ -2,20 +2,30 @@ import sys
 from pathlib import Path
 import cadquery as cq
 
-FACE, WALL = 1.2, 1.2
+FACE, WALL, LID = 1.9, 1.2, 1.2
 DEV_W, DEV_L, DEV_T, STEP_T, STEP_Y = 24, 48, 13.5, 11.15, 41
 END, DEV_Y0 = 48.4, 0.2
-SIDE_GAP = 1.6
+SIDE_GAP, FLANGE = 2.15, 0.8
 HALF_W = DEV_W / 2 + SIDE_GAP
-HEIGHT = FACE + DEV_T + 0.1
-LIP = 1
+OUT_W = HALF_W + WALL
+LID_Z = FACE + DEV_T + 0.1
+HEIGHT = LID_Z + LID
+LID_BOTTOM_W, LID_TOP_W, LID_GAP = 13.85, 13.05, 0.15
 KEY_Y0, KEY_Y1, KEY_Z0, KEY_Z1 = 12.7, 41.7, FACE + 2.6, FACE + 10
-BUTTON_B, BUTTON_C = 15.8, 38.6
-FLANGE = 1
+BUTTONS = {"B": (15.7, 3.2, 5.8), "C": (38.5, 5.8, 8.6)}
+NUB_GAP, NUB_W = 0.1, 3.4
+INDEX, PALM = 1.4, 0.3
+HANDS = {"droitier": ("C", "B"), "gaucher": ("B", "C")}
+SKIN, FRONT_STROKE, FRONT_OUT = 0.6, 0.8, 0.9
+FRONT_X, FRONT_Y0, FRONT_Y1 = 6.3, 34.3, 41.1
 
 
 def block(x0, x1, y0, y1, z0, z1):
     return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
+
+
+def side(sx, x0, x1, *rest):
+    return block(*sorted((sx * x0, sx * x1)), *rest)
 
 
 def window(x0, x1, y0, y1):
@@ -23,56 +33,106 @@ def window(x0, x1, y0, y1):
             .rect(x1 - x0, y1 - y0).loft().translate(((x0 + x1) / 2, (y0 + y1) / 2, 0)))
 
 
+def outline():
+    return block(-OUT_W, OUT_W, -WALL, END + WALL, 0, HEIGHT).edges("|Z").fillet(4.4)
+
+
+def rail(gap, y0, y1):
+    b, t = LID_BOTTOM_W + gap, LID_TOP_W + gap
+    r = cq.Workplane("XZ").polyline([(-b, LID_Z), (b, LID_Z), (t, HEIGHT), (-t, HEIGHT)]).close().extrude(-(y1 - y0))
+    return r.translate((0, y0, 0)).intersect(block(-20, 20, y0, y1 + 9, 0, 30).edges("|Z and <Y").chamfer(3))
+
+
 def shell():
-    w = HALF_W + WALL
-    s = block(-w, w, -WALL, END + WALL, 0, HEIGHT).edges("|Z").fillet(4.4).faces("<Z").edges().chamfer(0.8)
-    s = s.cut(block(-HALF_W, HALF_W, 0, END, FACE, HEIGHT + 1).edges("|Z").fillet(3.2))
+    s = outline().faces("<Z").edges().chamfer(0.8)
+    s = s.cut(block(-HALF_W, HALF_W, 0, END, FACE, LID_Z).edges("|Z").fillet(3.2))
+    s = s.cut(rail(LID_GAP, 0, END + WALL + 1))
+    s = s.cut(block(-LID_TOP_W - LID_GAP, LID_TOP_W + LID_GAP, 3, END + 5, HEIGHT - 0.01, HEIGHT + 1))
     for sx in (-1, 1):
         for y0, y1 in ((3.5, 10), (44, 45)):
-            s = s.union(block(*sorted((sx * 12.2, sx * (HALF_W + 0.3))), y0, y1, FACE - 0.3, FACE + 10))
-        s = s.cut(block(*sorted((sx * (HALF_W - 0.1), sx * (w + 1))), KEY_Y0 - 0.2, KEY_Y1 + 0.2, KEY_Z0 - 0.2, KEY_Z1 + 0.2))
-        s = s.cut(block(*sorted((sx * 10.6, sx * 11.2)), END - 0.1, END + WALL + 1, FACE + 2, HEIGHT + 1))
-        hook = block(*sorted((sx * 7, sx * 10.6)), END - 0.7, END + 0.3, FACE + STEP_T + 0.1, HEIGHT)
-        s = s.union(hook.faces("<Y").edges(">Z").chamfer(1.4, 0.65))
-    lip = block(-8, 8, -WALL, 0.9, HEIGHT - 0.2, HEIGHT + LIP).cut(block(-9, 9, 0, 2, HEIGHT - 1, HEIGHT))
-    s = s.union(lip.faces(">Z").edges("|X").chamfer(0.6))
-    s = s.cut(window(-7.7, 7.7, 3.4, 29)).cut(window(-8.4, 8.4, 32.8, 43))
-    return s.cut(block(-6.9, 6.9, END - 0.4, END + WALL + 1, -1, HEIGHT + 2))
+            s = s.union(side(sx, 12.15, HALF_W + 0.3, y0, y1, FACE - 0.3, FACE + 10))
+        s = s.cut(side(sx, HALF_W - 0.1, OUT_W + 1, KEY_Y0 - 0.2, KEY_Y1 + 0.2, KEY_Z0 - 0.2, KEY_Z1 + 0.2))
+    s = s.cut(window(-7.7, 7.7, 3.4, 29))
+    s = s.cut(block(-FRONT_X - 0.25, FRONT_X + 0.25, FRONT_Y0 - 0.25, FRONT_Y1 + 0.25, -1, FACE + 1))
+    s = s.cut(block(-FRONT_X - 1.2, FRONT_X + 1.2, FRONT_Y0 - 1.2, FRONT_Y1 + 1.2, SKIN, FACE + 1))
+    s = s.cut(block(-6.9, 6.9, END - 0.4, END + WALL + 1, -1, FACE + 11.8))
+    return s.cut(block(-4, 4, END + 0.5, END + WALL + 1, LID_Z - 0.7, LID_Z + 1))
 
 
-def key(protrusion):
-    pad = block(0, WALL + 0.1 + protrusion, KEY_Y0, KEY_Y1, KEY_Z0, KEY_Z1).edges("|X").fillet(1.5)
-    pad = pad.faces(">X").edges().chamfer(0.5)
-    s = pad.union(block(-FLANGE, 0, KEY_Y0 - 0.9, KEY_Y1 + 0.9, KEY_Z0 - 0.9, KEY_Z1 + 0.9))
-    s = s.union(block(-FLANGE - 0.2, -0.5, BUTTON_C - 2, BUTTON_C + 2, KEY_Z0 + 1.7, KEY_Z1 - 1.7))
-    s = s.union(block(-FLANGE - 0.5, -0.5, KEY_Y0 - 0.9, KEY_Y0 + 0.6, KEY_Z0, KEY_Z1))
-    return s.translate((HALF_W - 0.05, 0, 0))
+def lid():
+    s = rail(0, 0.15, END + WALL).intersect(outline())
+    for sx in (-1, 1):
+        s = s.cut(side(sx, 5, 5.7, 33, END + 5, 0, 30))
+    tooth = block(-4.5, 4.5, END - 1.9, END - 0.15, LID_Z - 0.8, LID_Z + 0.2)
+    s = s.union(tooth.faces("<Z").edges("<Y").chamfer(0.75, 1.2))
+    for i in range(4):
+        s = s.cut(block(-4, 4, 37 + 2 * i, 38 + 2 * i, HEIGHT - 0.4, HEIGHT + 1))
+    return s
 
 
-def place_key(protrusion, side):
-    k = key(protrusion)
-    if side == "C":
-        return k.mirror("YZ")
-    return k.mirror("XZ").translate((0, BUTTON_B + BUTTON_C, 0))
+def key(button, protrusion):
+    y, z0, z1 = BUTTONS[button]
+    base = HALF_W - 0.05
+    s = block(0, WALL + 0.05 + protrusion, KEY_Y0, KEY_Y1, KEY_Z0, KEY_Z1).edges("|X").fillet(1.5)
+    s = s.faces(">X").edges().chamfer(0.5)
+    s = s.union(block(-FLANGE, 0, KEY_Y0 - 0.9, KEY_Y1 + 0.9, KEY_Z0 - 0.9, KEY_Z1 + 0.9))
+    s = s.union(block(12.1 + NUB_GAP - base, -0.4, y - NUB_W / 2, y + NUB_W / 2, FACE + z0, FACE + z1))
+    y0 = KEY_Y0 - 0.9 if button == "C" else KEY_Y1 - 0.6
+    s = s.union(block(12.05 - base, -0.4, y0, y0 + 1.5, KEY_Z0, KEY_Z1)).translate((base, 0, 0))
+    return s.mirror("YZ") if button == "C" else s
 
 
-def stick():
+def front_key():
+    s = block(-FRONT_X, FRONT_X, FRONT_Y0, FRONT_Y1, -FRONT_OUT, SKIN + 0.05).edges("|Z").fillet(1.5)
+    s = s.faces("<Z").edges().chamfer(0.4)
+    s = s.union(block(-FRONT_X - 0.9, FRONT_X + 0.9, FRONT_Y0 - 0.9, FRONT_Y1 + 0.9, SKIN + 0.05, FACE - FRONT_STROKE))
+    return s.union(block(-5.8, 5.8, 34.8, 38, FACE - FRONT_STROKE - 0.1, FACE - 0.05))
+
+
+def stick(pressed=False):
     s = block(-12, 12, DEV_Y0, DEV_Y0 + DEV_L, FACE, FACE + DEV_T).edges("|Z").fillet(3)
     s = s.cut(block(-13, 13, DEV_Y0 + STEP_Y, 60, FACE + STEP_T, 20))
-    s = s.union(block(11.5, 12.3, DEV_Y0 + 13, DEV_Y0 + 18.3, FACE + 2.5, FACE + 9.9))
-    return s.union(block(-12.3, -11.5, DEV_Y0 + 36, DEV_Y0 + 41, FACE + 2.5, FACE + 9))
+    for sx, n, z0, z1 in ((1, "B", 3, 9.9), (-1, "C", 2.5, 8.8)):
+        y = BUTTONS[n][0] + DEV_Y0
+        tab = side(sx, 10, 12.1, y - 2, y + 2, FACE + z0, FACE + z1)
+        s = s.cut(tab) if pressed else s.union(tab)
+    return s.cut(block(-6.7, 6.7, DEV_Y0 + 34.1, DEV_Y0 + 41.7, 0, FACE + 1.5)) if pressed else s
 
 
-def assembly():
-    return {"coque": shell(), "stick": stick(), "touche_C": place_key(1.4, "C"), "touche_B": place_key(-0.3, "B"),
+def assembly(hand="droitier"):
+    index, palm = HANDS[hand]
+    return {"coque": shell(), "dos": lid(), "stick": stick(), "touche_index": key(index, INDEX),
+            "touche_paume": key(palm, PALM), "touche_facade": front_key(),
             "prise_usb": block(-6, 6, END, END + 25, FACE - 0.85, FACE + 6.15).edges("|Y").fillet(2.4)}
+
+
+def pressed(hand):
+    solids = assembly(hand)
+    solids["stick"] = stick(True)
+    for name, n in zip(("touche_index", "touche_paume"), HANDS[hand]):
+        sx, pivot = (-1, KEY_Y0) if n == "C" else (1, KEY_Y1)
+        solids[name] = solids[name].rotate((sx * 12.05, pivot, 0), (sx * 12.05, pivot, 1), -2.3)
+        box = solids[name].intersect(side(sx, 0, 12, BUTTONS[n][0] - 3, BUTTONS[n][0] + 3, 0, 20)).val().BoundingBox()
+        print(f"{hand} {name}: enfonce le bouton {n} de {12.1 - min(abs(box.xmin), abs(box.xmax)):.2f} mm")
+    solids["touche_facade"] = solids["touche_facade"].translate((0, 0, FRONT_STROKE - 0.05))
+    return solids
+
+
+def check(label, solids):
+    names = list(solids)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            v = sum(s.Volume() for s in solids[a].intersect(solids[b]).solids().vals())
+            if v > 0.01:
+                print(f"COLLISION {label} {a}/{b}: {v:.2f} mm3")
 
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent
-    parts = {"coque": shell()}
-    for name, protrusion in (("touche_index", 1.4), ("touche_paume", -0.3)):
-        parts[name] = place_key(protrusion, "B").rotate((0, 0, 0), (0, 1, 0), 90)
+    parts = {"coque": shell(), "dos": lid().rotate((0, 0, 0), (0, 1, 0), 180), "touche_facade": front_key()}
+    for hand, (index, palm) in HANDS.items():
+        for name, n, protrusion in (("index", index, INDEX), ("paume", palm, PALM)):
+            parts[f"touche_{name}_{hand}"] = key(n, protrusion).rotate((0, 0, 0), (0, 1, 0), 90 if n == "B" else -90)
     for n, part in parts.items():
         assert part.val().isValid() and part.solids().size() == 1, n
         part = part.translate((0, 0, -part.val().BoundingBox().zmin))
@@ -80,14 +140,10 @@ def main():
             (out / kind).mkdir(parents=True, exist_ok=True)
         cq.exporters.export(part, str(out / "stl" / f"{n}.stl"), tolerance=0.05, angularTolerance=0.15)
         cq.exporters.export(part, str(out / "step" / f"{n}.step"))
-    solids = assembly()
-    names = list(solids)
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
-            v = sum(s.Volume() for s in solids[a].intersect(solids[b]).solids().vals())
-            if v > 0.01:
-                print(f"COLLISION {a}/{b}: {v:.2f} mm3")
-    print("termine", 2 * (HALF_W + WALL), END + 2 * WALL, HEIGHT, HEIGHT + LIP)
+    for hand in HANDS:
+        check(hand, assembly(hand))
+        check(f"{hand} enfonce", pressed(hand))
+    print(f"termine {2 * OUT_W:.1f} x {END + 2 * WALL:.1f} x {HEIGHT:.1f} mm")
 
 
 if __name__ == "__main__":
