@@ -5,10 +5,15 @@
 void ScoreMode::setSettingsMode(SettingsMode *settings)
 {
     settingsMode = settings;
+    stats.setSettingsMode(settings);
 }
 
 const char *ScoreMode::name() const
 {
+    if (statsPage >= 0)
+    {
+        return ScoreStats::pageName((ScoreStats::Page)statsPage);
+    }
     return settingsMode->getTargetTypeLabel();
 }
 
@@ -19,6 +24,7 @@ void ScoreMode::load()
     totalScore = prefs.getUInt("total", 0);
     arrowCount = prefs.getUInt("arrows", 0);
     prefs.end();
+    stats.load(arrowCount);
 }
 
 void ScoreMode::save()
@@ -32,6 +38,12 @@ void ScoreMode::save()
 
 void ScoreMode::draw()
 {
+    if (statsPage >= 0)
+    {
+        stats.draw((ScoreStats::Page)statsPage);
+        return;
+    }
+
     const unsigned int endSize = settingsMode->getEndSize();
     if (arrowInProgress)
     {
@@ -64,6 +76,7 @@ void ScoreMode::draw()
 
 bool ScoreMode::onPrimaryPress()
 {
+    statsPage = -1;
     unsigned int maxScore = settingsMode->getMaxScore();
     unsigned int minScore = settingsMode->getMinScore();
 
@@ -99,17 +112,19 @@ bool ScoreMode::onSecondaryPress()
     {
         totalScore += currentArrow;
         arrowCount++;
+        stats.add(currentArrow);
         currentArrow = 0;
         arrowInProgress = false;
         save();
         return true;
     }
-    return false;
+    statsPage = statsPage + 1 < ScoreStats::PAGE_COUNT ? statsPage + 1 : -1;
+    return true;
 }
 
 bool ScoreMode::onSecondaryLongPress()
 {
-    if (!arrowInProgress && arrowCount > 0)
+    if (statsPage < 0 && !arrowInProgress && arrowCount > 0)
     {
         reset();
         return true;
@@ -119,12 +134,15 @@ bool ScoreMode::onSecondaryLongPress()
 
 void ScoreMode::onEnter()
 {
+    statsPage = -1;
     currentArrow = 0;
     arrowInProgress = false;
 }
 
 void ScoreMode::reset()
 {
+    statsPage = -1;
+    stats.clear();
     totalScore = 0;
     arrowCount = 0;
     currentArrow = 0;

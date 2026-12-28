@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mode.h"
+#include "score_stats.h"
 
 class SettingsMode;
 
@@ -25,5 +26,7 @@ private:
     unsigned int arrowCount = 0;
     unsigned int currentArrow = 0;
     bool arrowInProgress = false;
+    int statsPage = -1;
+    ScoreStats stats;
     SettingsMode *settingsMode = nullptr;
 };

@@ -11,6 +11,17 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
   (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
 - **Paramètres** : taille de volée (2 à 12), blason, luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
 
+Sur l'écran de score, hors saisie d'une flèche, un appui court sur le côté fait défiler trois pages de
+statistiques, puis revient au score :
+
+- **Résumé** : moyennes par flèche et par volée, meilleure et dernière volée, flèches manquées.
+- **Répartition** : nombre de flèches par valeur.
+- **Volées** : total des 7 dernières volées, la meilleure en vert, celle en cours en gris.
+
+Les volées sont découpées selon la taille réglée, jusqu'à 720 flèches par séance.
+
+![Statistiques](images/stats.png)
+
 Changer de blason remet le score à zéro. Les valeurs sont conservées à l'extinction.
 
 ## Commandes
@@ -20,7 +31,7 @@ L'appareil se tient USB vers le bas, le pouce sur le bouton de façade, qui est 
 | | Pouce (façade) | Index (côté) |
 |---|---|---|
 | Compteur | +1, appui long : + une volée | -1, appui long (1,5 s) : remise à zéro |
-| Score | choisir la valeur de la flèche, maintenir pour défiler | valider, appui long (1,5 s) : remise à zéro |
+| Score | choisir la valeur de la flèche, maintenir pour défiler | valider, ou statistiques hors saisie, appui long (1,5 s) : remise à zéro |
 | Paramètres | changer la valeur | réglage suivant |
 
 Le bouton du côté paume change de mode ; le maintenir 2 s éteint l'appareil.
