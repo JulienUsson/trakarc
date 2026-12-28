@@ -44,6 +44,7 @@ private:
         END_SIZE_ITEM,
         BRIGHTNESS_ITEM,
         HAND_ITEM,
+        UPDATE_ITEM,
         MENU_ITEM_COUNT
     };
 

@@ -7,7 +7,7 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
 - **Compteur** : compte les flèches, une par une ou par volée.
 - **Score** : saisit la valeur de chaque flèche et affiche le total. Blasons classique (10 à 1), trispot
   (10 à 6) et campagne (6 à 1). `X` compte pour 0.
-- **Paramètres** : remise à zéro, blason, taille de volée (2 à 12), luminosité, main.
+- **Paramètres** : remise à zéro, blason, taille de volée (2 à 12), luminosité, main, mise à jour.
 
 Changer de blason remet le score à zéro. Les valeurs sont conservées à l'extinction.
 
@@ -54,3 +54,29 @@ Ou avec PlatformIO seul :
 ```bash
 pio run --target upload
 ```
+
+## Mise à jour par Wi-Fi
+
+La première installation se fait par USB. Un appareil déjà équipé d'une version sans mise à jour Wi-Fi doit
+aussi passer une fois par l'USB, car le découpage de la mémoire change ; scores et réglages sont conservés.
+
+Ensuite, dans Paramètres, choisir « Mise a jour » et appuyer avec l'index :
+
+1. La première fois, scanner le QR code avec un téléphone. Il rejoint le réseau `Trakarc`, où une page permet
+   de choisir le Wi-Fi et de saisir son mot de passe. L'appareil le retient.
+2. L'appareil compare sa version à la dernière publiée sur GitHub, l'installe si elle diffère et redémarre.
+
+Le bouton de façade annule la connexion. Si le téléchargement échoue, l'ancienne version reste en place. Sans
+USB, il faut au moins 20 % de batterie.
+
+### Publier une version
+
+```bash
+git tag v1.0.0
+```
+
+```bash
+git push origin v1.0.0
+```
+
+GitHub Actions compile le firmware et le joint à une release, que les appareils trouvent aussitôt.
