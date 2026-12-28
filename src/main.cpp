@@ -41,9 +41,8 @@ void setup()
 {
     auto cfg = M5.config();
     M5.begin(cfg);
-    setupKeys();
     secondaryKey.setHoldThresh(RESET_HOLD_MS);
-    M5.BtnPWR.setHoldThresh(POWER_OFF_HOLD_MS);
+    modeKey.setHoldThresh(POWER_OFF_HOLD_MS);
 
     currentModeIndex = loadMode();
     settingsMode.setModes(&counterMode, &scoreMode);
@@ -56,7 +55,7 @@ void setup()
         modes[i]->load();
     }
 
-    M5.Lcd.setRotation(settingsMode.getRotation());
+    M5.Lcd.setRotation(0);
     M5.Display.setBrightness(settingsMode.getBrightness());
     drawMessage("Trakarc", WHITE);
     delay(500);
@@ -85,7 +84,7 @@ void loop()
     M5.update();
     updateKeys(settingsMode.isLeftHanded());
 
-    if (M5.BtnPWR.isPressed() || primaryKey.isPressed() || secondaryKey.isPressed())
+    if (modeKey.isPressed() || primaryKey.isPressed() || secondaryKey.isPressed())
     {
         lastActivity = millis();
         if (isDimmed)
@@ -145,7 +144,7 @@ void loop()
         }
     }
 
-    if (M5.BtnPWR.wasClicked())
+    if (modeKey.wasClicked())
     {
         modes[currentModeIndex]->onExit();
         currentModeIndex = (currentModeIndex + 1) % MODE_COUNT;
@@ -155,7 +154,7 @@ void loop()
         drawScreen();
     }
 
-    if (M5.BtnPWR.wasHold())
+    if (modeKey.wasHold())
     {
         drawMessage("Bye!", WHITE);
         delay(500);
@@ -223,7 +222,7 @@ void sleep()
 {
     M5.Display.sleep();
     M5.Display.waitDisplay();
-    enableKeysWakeup();
+    enableKeysWakeup(settingsMode.isLeftHanded());
     esp_sleep_enable_timer_wakeup(AUTO_OFF_TIMEOUT_US);
     esp_light_sleep_start();
 
@@ -233,7 +232,7 @@ void sleep()
         M5.Power.powerOff();
     }
 
-    waitKeysReleased();
+    waitKeysReleased(settingsMode.isLeftHanded());
     M5.Lcd.wakeup();
     M5.Display.setBrightness(settingsMode.getBrightness());
     isDimmed = false;

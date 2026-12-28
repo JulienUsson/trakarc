@@ -33,7 +33,6 @@ public:
     uint16_t getArrowColor(unsigned int score) const;
     unsigned int getEndSize() const { return endSize; }
     bool isLeftHanded() const { return leftHanded; }
-    uint8_t getRotation() const { return leftHanded ? 0 : 2; }
     uint8_t getBrightness() const;
     uint8_t getDimBrightness() const;
 

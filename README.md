@@ -13,43 +13,32 @@ Changer de blason remet le score à zéro. Les valeurs sont conservées à l'ext
 
 ## Commandes
 
-L'écran est en portrait. La touche principale est celle du haut (index), la secondaire celle du bas
-(majeur). Les boutons A et B du StickC restent actifs et doublent
-les deux touches externes.
+L'appareil se tient USB vers le bas, le pouce sur le bouton de façade et l'index sur le côté.
 
-| | Touche principale (A) | Touche secondaire (B) |
+| | Index (côté) | Pouce (façade) |
 |---|---|---|
 | Compteur | +1, appui long : + une volée | -1, appui long (1,5 s) : remise à zéro |
 | Score | choisir la valeur de la flèche, maintenir pour défiler | valider, appui long (1,5 s) : remise à zéro |
 | Paramètres | changer la valeur | réglage suivant |
 
-Bouton d'alimentation :
+Le bouton du côté paume change de mode ; le maintenir 2 s éteint l'appareil.
 
-- appareil éteint : maintenir 2 s pour allumer ; continuer à maintenir 1 s de plus remet tout à zéro ;
-- appareil allumé : appui court pour changer de mode, maintenir 2 s pour éteindre.
+Le réglage « Main » échange les deux côtés :
 
-Le réglage « Main » adapte l'appareil : USB vers le haut pour la main droite, vers le bas pour la main
-gauche. Il retourne l'écran et inverse les deux touches.
+| | Main droite | Main gauche |
+|---|---|---|
+| Index | bouton gauche (C) | bouton droit (B) |
+| Paume | bouton droit (B) | bouton gauche (C) |
+
+Pour allumer, maintenir 2 s le bouton gauche (C), quelle que soit la main ; continuer à maintenir 1 s de
+plus remet tout à zéro. Maintenir ce même bouton 6 s coupe toujours l'alimentation.
 
 L'écran baisse après 3 s sans appui et s'éteint après 5 s. Le premier appui le rallume sans rien compter.
 Après 30 min de veille, l'appareil s'éteint.
 
-## Câblage des touches externes
-
-Contacts normalement ouverts, sur le connecteur 8 broches, sans résistance :
-
-| StickC | Touche |
-|---|---|
-| G26 | côté USB |
-| G36/G25 | côté opposé |
-| GND | commun |
-
-Ne jamais relier une touche au 5V.
-
 ## Boîtier
 
-Le dossier [`boitier/`](boitier/) contient un boîtier de poche à imprimer en 3D pour le StickC et deux
-interrupteurs Gateron, avec sa notice de montage.
+Le dossier [`boitier-compact/`](boitier-compact/) contient une coque à imprimer en 3D, sans vis ni câblage.
 
 ## Installation
 

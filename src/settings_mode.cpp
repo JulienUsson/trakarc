@@ -152,7 +152,6 @@ bool SettingsMode::onPrimaryPress()
         return true;
     case HAND_ITEM:
         leftHanded = !leftHanded;
-        M5.Display.setRotation(getRotation());
         save();
         return true;
     case RESET_ALL:
