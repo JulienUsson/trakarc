@@ -12,11 +12,11 @@ LID_Z = FACE + DEV_T + 0.1
 HEIGHT = LID_Z + LID
 LID_BOTTOM_W, LID_TOP_W, LID_GAP = 13.85, 13.05, 0.15
 KEY_Y0, KEY_Y1, KEY_Z0, KEY_Z1 = 12.7, 41.7, FACE + 2.6, FACE + 10
-BUTTONS = {"B": (15.7, 3.2, 5.8), "C": (38.5, 5.8, 8.6)}
+BUTTONS = {"B": (15.7, 3.6, 6), "C": (38.5, 5.8, 8.6)}
 NUB_GAP, NUB_W = 0.1, 3.4
-INDEX, PALM = 1.4, 0.3
+INDEX, PALM, PAD_L = 2.6, 1.3, 14
 HANDS = {"droitier": ("C", "B"), "gaucher": ("B", "C")}
-SKIN, FRONT_STROKE, FRONT_OUT = 0.6, 0.8, 0.9
+SKIN, FRONT_STROKE, FRONT_OUT = 0.6, 0.8, 1.8
 FRONT_X, FRONT_Y0, FRONT_Y1 = 6.3, 34.3, 41.1
 
 
@@ -72,21 +72,27 @@ def lid():
 
 def key(button, protrusion):
     y, z0, z1 = BUTTONS[button]
-    base = HALF_W - 0.05
-    s = block(0, WALL + 0.05 + protrusion, KEY_Y0, KEY_Y1, KEY_Z0, KEY_Z1).edges("|X").fillet(1.5)
-    s = s.faces(">X").edges().chamfer(0.5)
-    s = s.union(block(-FLANGE, 0, KEY_Y0 - 0.9, KEY_Y1 + 0.9, KEY_Z0 - 0.9, KEY_Z1 + 0.9))
-    s = s.union(block(12.1 + NUB_GAP - base, -0.4, y - NUB_W / 2, y + NUB_W / 2, FACE + z0, FACE + z1))
-    y0 = KEY_Y0 - 0.9 if button == "C" else KEY_Y1 - 0.6
+    base, c = HALF_W - 0.05, button == "C"
+    bed, top = (KEY_Z1, KEY_Z0 - 0.9) if c else (KEY_Z0, KEY_Z1 + 0.9)
+    pad_y = (KEY_Y1 - PAD_L, KEY_Y1) if c else (KEY_Y0, KEY_Y0 + PAD_L)
+    s = block(0, WALL + 0.05, KEY_Y0, KEY_Y1, KEY_Z0, KEY_Z1).edges("|X").chamfer(1)
+    pad = block(0, WALL + 0.05 + protrusion, *pad_y, KEY_Z0, KEY_Z1).edges("|X").chamfer(1)
+    s = s.union(pad.faces(">X").edges().chamfer(0.6))
+    s = s.union(block(-FLANGE, 0, KEY_Y0 - 0.9, KEY_Y1 + 0.9, *sorted((bed, top))))
+    nub = block(12.1 + NUB_GAP - base, 0.4 - FLANGE, y - NUB_W / 2, y + NUB_W / 2, FACE + z0, FACE + z1)
+    s = s.union(nub.faces("<X").edges(">Z" if c else "<Z").chamfer(1))
+    y0 = KEY_Y0 - 0.9 if c else KEY_Y1 - 0.6
     s = s.union(block(12.05 - base, -0.4, y0, y0 + 1.5, KEY_Z0, KEY_Z1)).translate((base, 0, 0))
-    return s.mirror("YZ") if button == "C" else s
+    return s.mirror("YZ") if c else s
 
 
 def front_key():
-    s = block(-FRONT_X, FRONT_X, FRONT_Y0, FRONT_Y1, -FRONT_OUT, SKIN + 0.05).edges("|Z").fillet(1.5)
-    s = s.faces("<Z").edges().chamfer(0.4)
-    s = s.union(block(-FRONT_X - 0.9, FRONT_X + 0.9, FRONT_Y0 - 0.9, FRONT_Y1 + 0.9, SKIN + 0.05, FACE - FRONT_STROKE))
-    return s.union(block(-5.8, 5.8, 34.8, 38, FACE - FRONT_STROKE - 0.1, FACE - 0.05))
+    x, y0, y1 = FRONT_X + 0.1, FRONT_Y0 + 0.2, FRONT_Y1 + 0.1
+    s = block(-x, x, y0, y1, -FRONT_OUT, SKIN + 0.05).edges("|Z").fillet(1.5)
+    s = s.faces("<Z").edges().chamfer(0.5)
+    s = s.union(block(-x - 0.9, x + 0.9, y0 - 0.6, y1 + 0.5, SKIN + 0.05, FACE - FRONT_STROKE))
+    s = s.union(block(-5.8, 5.8, 34.8, 36.4, FACE - FRONT_STROKE - 0.1, FACE - 0.02))
+    return s.union(block(-x - 0.9, x + 0.9, y1 + 0.1, y1 + 0.5, FACE - FRONT_STROKE - 0.1, FACE - 0.02))
 
 
 def stick(pressed=False):
@@ -114,7 +120,9 @@ def pressed(hand):
         solids[name] = solids[name].rotate((sx * 12.05, pivot, 0), (sx * 12.05, pivot, 1), -2.3)
         box = solids[name].intersect(side(sx, 0, 12, BUTTONS[n][0] - 3, BUTTONS[n][0] + 3, 0, 20)).val().BoundingBox()
         print(f"{hand} {name}: enfonce le bouton {n} de {12.1 - min(abs(box.xmin), abs(box.xmax)):.2f} mm")
-    solids["touche_facade"] = solids["touche_facade"].translate((0, 0, FRONT_STROKE - 0.05))
+    foot = (FRONT_Y1 + 0.2, FACE - 0.02)
+    solids["touche_facade"] = solids["touche_facade"].rotate((0, *foot), (1, *foot), -6)
+    print(f"touche_facade: enfonce le bouton A de {solids['touche_facade'].val().BoundingBox().zmax - FACE:.2f} mm")
     return solids
 
 
@@ -132,7 +140,7 @@ def main():
     parts = {"coque": shell(), "dos": lid().rotate((0, 0, 0), (0, 1, 0), 180), "touche_facade": front_key()}
     for hand, (index, palm) in HANDS.items():
         for name, n, protrusion in (("index", index, INDEX), ("paume", palm, PALM)):
-            parts[f"touche_{name}_{hand}"] = key(n, protrusion).rotate((0, 0, 0), (0, 1, 0), 90 if n == "B" else -90)
+            parts[f"touche_{name}_{hand}"] = key(n, protrusion).rotate((0, 0, 0), (1, 0, 0), 0 if n == "B" else 180)
     for n, part in parts.items():
         assert part.val().isValid() and part.solids().size() == 1, n
         part = part.translate((0, 0, -part.val().BoundingBox().zmin))
