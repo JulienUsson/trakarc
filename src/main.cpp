@@ -56,7 +56,7 @@ void setup()
         modes[i]->load();
     }
 
-    M5.Lcd.setRotation(2);
+    M5.Lcd.setRotation(settingsMode.getRotation());
     M5.Display.setBrightness(settingsMode.getBrightness());
     drawMessage("Trakarc", WHITE);
     delay(500);
@@ -83,7 +83,7 @@ void loop()
 {
     unsigned long now = millis();
     M5.update();
-    updateKeys(settingsMode.isPrimaryOnRight());
+    updateKeys(settingsMode.isLeftHanded());
 
     if (M5.BtnPWR.isPressed() || primaryKey.isPressed() || secondaryKey.isPressed())
     {

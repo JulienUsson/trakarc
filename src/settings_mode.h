@@ -32,7 +32,8 @@ public:
     unsigned int getMinScore() const;
     uint16_t getArrowColor(unsigned int score) const;
     unsigned int getEndSize() const { return endSize; }
-    bool isPrimaryOnRight() const { return primaryOnRight; }
+    bool isLeftHanded() const { return leftHanded; }
+    uint8_t getRotation() const { return leftHanded ? 0 : 2; }
     uint8_t getBrightness() const;
     uint8_t getDimBrightness() const;
 
@@ -43,7 +44,7 @@ private:
         TARGET_TYPE_ITEM,
         END_SIZE_ITEM,
         BRIGHTNESS_ITEM,
-        PRIMARY_KEY_ITEM,
+        HAND_ITEM,
         MENU_ITEM_COUNT
     };
 
@@ -51,7 +52,7 @@ private:
     TargetType targetType = TARGET_CLASSIQUE;
     unsigned int endSize = 6;
     unsigned int brightnessLevel = 2;
-    bool primaryOnRight = false;
+    bool leftHanded = false;
     CounterMode *counterMode = nullptr;
     ScoreMode *scoreMode = nullptr;
 

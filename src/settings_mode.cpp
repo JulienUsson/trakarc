@@ -91,7 +91,7 @@ void SettingsMode::load()
     targetType = (TargetType)prefs.getUInt("target", TARGET_CLASSIQUE);
     endSize = prefs.getUInt("endSize", 6);
     brightnessLevel = prefs.getUInt("bright", 2);
-    primaryOnRight = prefs.getBool("primRight", false);
+    leftHanded = prefs.getBool("leftHand", false);
     prefs.end();
 }
 
@@ -102,7 +102,7 @@ void SettingsMode::save()
     prefs.putUInt("target", targetType);
     prefs.putUInt("endSize", endSize);
     prefs.putUInt("bright", brightnessLevel);
-    prefs.putBool("primRight", primaryOnRight);
+    prefs.putBool("leftHand", leftHanded);
     prefs.end();
 }
 
@@ -127,7 +127,7 @@ void SettingsMode::draw()
     drawMenuItem(66, TARGET_TYPE_ITEM, "Blason", getTargetTypeLabel(targetType));
     drawMenuItem(104, END_SIZE_ITEM, "Volee", String(endSize));
     drawMenuItem(142, BRIGHTNESS_ITEM, "Luminosite", String(brightnessLevel + 1));
-    drawMenuItem(180, PRIMARY_KEY_ITEM, "Touche principale", primaryOnRight ? "droite" : "gauche");
+    drawMenuItem(180, HAND_ITEM, "Main", leftHanded ? "gauche" : "droite");
 }
 
 bool SettingsMode::onPrimaryPress()
@@ -150,8 +150,9 @@ bool SettingsMode::onPrimaryPress()
         M5.Display.setBrightness(getBrightness());
         save();
         return true;
-    case PRIMARY_KEY_ITEM:
-        primaryOnRight = !primaryOnRight;
+    case HAND_ITEM:
+        leftHanded = !leftHanded;
+        M5.Display.setRotation(getRotation());
         save();
         return true;
     case RESET_ALL:
