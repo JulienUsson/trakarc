@@ -2,8 +2,9 @@
 
 ![rendu](images/rendu_bas.png)
 
-Boîtier de 45 × 83 × 17,7 mm, à tenir et utiliser à une main, avec un trou de 4 mm pour une dragonne. Les touches dépassent d'environ 13,5 mm avec un capuchon de clavier
-standard, ou de 10 mm avec le capuchon bas à imprimer.
+Boîtier de 45 × 83 × 17,7 mm, à tenir et utiliser à une main, avec un trou de 4 mm pour une dragonne.
+Les touches dépassent d'environ 13,5 mm avec un capuchon de clavier standard, ou de 10 mm avec le
+capuchon bas à imprimer.
 
 ## Impression
 
@@ -52,3 +53,5 @@ Aucune résistance : le firmware active les pull-up internes. Ne jamais relier u
 
     pip install cadquery
     python boitier.py stl
+
+Les fichiers `step/` s'ouvrent dans Fusion, FreeCAD ou Onshape pour une retouche ponctuelle.
