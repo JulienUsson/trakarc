@@ -97,11 +97,27 @@ void drawBar(int y, unsigned int value, unsigned int total, uint16_t color)
     }
 }
 
+void drawEnd(int y, unsigned int end, unsigned int shot, unsigned int endSize, bool shooting)
+{
+    drawCentered(String("Volée ") + (end + 1), y, Font::Small, COLOR_ACCENT);
+    const int spacing = min(18, 120 / (int)endSize);
+    for (unsigned int i = 0; i < endSize; i++)
+    {
+        const int x = CENTER_X + (2 * (int)i - (int)endSize + 1) * spacing / 2;
+        uint16_t color = i < shot ? COLOR_ACCENT : COLOR_SURFACE;
+        if (shooting && i == shot)
+        {
+            color = COLOR_TEXT;
+        }
+        gfx().fillSmoothCircle(x, y + 18, min(6, spacing / 2 - 1), color);
+    }
+}
+
 void drawStat(int x, const char *label, const String &value)
 {
-    gfx().fillSmoothRoundRect(x, 160, 57, 54, 8, COLOR_SURFACE);
-    drawText(value, x + 28, 178, Font::Title, COLOR_TEXT, middle_center, 51);
-    drawText(label, x + 28, 201, Font::Small, COLOR_MUTED, middle_center, 54);
+    gfx().fillSmoothRoundRect(x, 174, 57, 48, 8, COLOR_SURFACE);
+    drawText(value, x + 28, 189, Font::Title, COLOR_TEXT, middle_center, 51);
+    drawText(label, x + 28, 210, Font::Small, COLOR_MUTED, middle_center, 54);
 }
 
 void drawHeader(const char *name)

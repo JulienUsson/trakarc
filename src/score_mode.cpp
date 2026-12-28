@@ -32,27 +32,32 @@ void ScoreMode::save()
 
 void ScoreMode::draw()
 {
+    const unsigned int endSize = settingsMode->getEndSize();
     if (arrowInProgress)
     {
         const String arrow = currentArrow == 0 && !settingsMode->isHitOrMiss() ? String("X") : String(currentArrow);
-        drawArrowDisc(arrow, 88, 54, settingsMode->getArrowColor(currentArrow));
-        drawCentered(String("Total ") + totalScore, 170, Font::Title, COLOR_TEXT);
-        drawCentered("Côté : valider", 202, Font::Small, COLOR_MUTED);
+        drawArrowDisc(arrow, 82, 52, settingsMode->getArrowColor(currentArrow));
+        drawEnd(149, arrowCount / endSize, arrowCount % endSize, endSize, true);
+        drawCentered(String("Total ") + totalScore, 192, Font::Title, COLOR_TEXT);
+        drawCentered("Côté : valider", 215, Font::Small, COLOR_MUTED);
         return;
     }
 
+    const unsigned int end = arrowCount == 0 ? 0 : (arrowCount - 1) / endSize;
+    drawEnd(138, end, arrowCount - end * endSize, endSize, false);
+
     if (settingsMode->isHitOrMiss())
     {
-        drawCentered(String(totalScore), 84, Font::Huge, COLOR_TEXT);
-        drawCentered(totalScore > 1 ? "touchées" : "touchée", 134, Font::Small, COLOR_MUTED);
-        drawBar(162, totalScore, arrowCount, COLOR_GREEN);
-        drawCentered(String("sur ") + arrowCount, 194, Font::Title, COLOR_TEXT);
+        drawCentered(String(totalScore), 72, Font::Huge, COLOR_TEXT);
+        drawCentered(totalScore > 1 ? "touchées" : "touchée", 116, Font::Small, COLOR_MUTED);
+        drawBar(178, totalScore, arrowCount, COLOR_GREEN);
+        drawCentered(String("sur ") + arrowCount, 206, Font::Title, COLOR_TEXT);
         return;
     }
 
     const unsigned int average = arrowCount == 0 ? 0 : (totalScore * 10 + arrowCount / 2) / arrowCount;
-    drawCentered(String(totalScore), 84, Font::Huge, COLOR_TEXT);
-    drawCentered(totalScore > 1 ? "points" : "point", 134, Font::Small, COLOR_MUTED);
+    drawCentered(String(totalScore), 72, Font::Huge, COLOR_TEXT);
+    drawCentered(totalScore > 1 ? "points" : "point", 116, Font::Small, COLOR_MUTED);
     drawStat(8, "flèches", String(arrowCount));
     drawStat(70, "moyenne", String(average / 10) + "," + (average % 10));
 }
