@@ -19,6 +19,8 @@ INDEX, PALM, PAD_L = 2.6, 1.3, 14
 HANDS = {"droitier": ("C", "B"), "gaucher": ("B", "C")}
 SKIN, FRONT_OUT, FRONT_PAD, FRONT_GAP = 0.6, 2.3, 0, 0.1
 FRONT_X, FRONT_Y0, FRONT_Y1 = 6.3, 34.3, 41.1
+CLIP_W, CLIP_T, CLIP_GAP, CLIP_END = 14, 2, 4, 41
+NECK_Y0, NECK_Y1, FOOT_Y0, FOOT_Y1, FOOT_T = 5, 12, 2.5, 15, 1.05
 
 
 def block(x0, x1, y0, y1, z0, z1):
@@ -70,6 +72,24 @@ def lid():
     for sx in (-1, 1):
         s = s.cut(side(sx, 5, 5.7, LATCH_Y, END + 5, 0, 30))
     return s.union(tooth())
+
+
+def clip_lid():
+    x, g = CLIP_W / 2 + 0.15, 0.15
+    s = lid().cut(block(-x, x, NECK_Y0 - g, NECK_Y1 + g, 0, 30))
+    return s.cut(block(-x, x, FOOT_Y0 - g, FOOT_Y1 + g, 0, LID_Z + FOOT_T + 0.15))
+
+
+def clip():
+    top, low, high = PLATE_Z + PLATE, LID_Z + 0.05, PLATE_Z + PLATE + CLIP_GAP
+    out = high + CLIP_T
+    arm = [(NECK_Y0, low), (NECK_Y0, out - 2), (NECK_Y0 + 2, out), (CLIP_END - 6, out), (CLIP_END, out + 2),
+           (CLIP_END, high + 2), (CLIP_END - 6, top + 2), (CLIP_END - 9, top + 2), (CLIP_END - 12, high),
+           (NECK_Y0 + CLIP_T + 1.5, high), (NECK_Y0 + CLIP_T, high - 1.5), (NECK_Y0 + CLIP_T, top + 1.5),
+           (NECK_Y0 + CLIP_T + 1.5, top), (NECK_Y1, top), (NECK_Y1, low)]
+    s = cq.Workplane("YZ").polyline(arm).close().extrude(CLIP_W / 2, both=True)
+    s = s.faces("<X or >X").edges().chamfer(0.4)
+    return s.union(block(-CLIP_W / 2, CLIP_W / 2, FOOT_Y0, FOOT_Y1, low, low + FOOT_T))
 
 
 def tooth():
@@ -154,7 +174,8 @@ def check(label, solids):
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent
-    parts = {"coque": shell(), "dos": lid().rotate((0, 0, 0), (0, 1, 0), 180), "touche_facade": front_key().rotate((0, 0, 0), (1, 0, 0), 180)}
+    parts = {"coque": shell(), "dos": lid().rotate((0, 0, 0), (0, 1, 0), 180), "touche_facade": front_key().rotate((0, 0, 0), (1, 0, 0), 180),
+             "dos_clip": clip_lid().rotate((0, 0, 0), (0, 1, 0), 180), "clip": clip().rotate((0, 0, 0), (0, 1, 0), 90)}
     for hand, (index, palm) in HANDS.items():
         for name, n, protrusion in (("index", index, INDEX), ("paume", palm, PALM)):
             parts[f"touche_{name}_{hand}"] = key(n, protrusion).rotate((0, 0, 0), (1, 0, 0), 0 if n == "B" else 180)
@@ -168,8 +189,10 @@ def main():
     for hand in HANDS:
         check(hand, assembly(hand))
         check(f"{hand} enfonce", pressed(hand))
+    check("clip", {**assembly(), "dos": clip_lid(), "clip": clip()})
     for y in range(0, 50, 4):
-        check(f"dos ouvert de {y} mm", {"coque": shell(), "stick": stick(), "dos": lid().cut(tooth()).translate((0, y, 0))})
+        check(f"dos ouvert de {y} mm", {"coque": shell(), "stick": stick(), "dos": clip_lid().cut(tooth()).translate((0, y, 0)),
+                                        "clip": clip().translate((0, y, 0))})
     print(f"termine {2 * OUT_W:.1f} x {END + 2 * WALL:.1f} x {PLATE_Z + PLATE:.1f} mm")
 
 
