@@ -25,9 +25,10 @@ public:
     bool onPrimaryPress() override;
     bool onPrimaryHoldRepeat() override;
     bool onSecondaryPress() override;
+    bool onSecondaryLongPress() override;
     void onEnter() override;
     void onWakeUp() override;
-    const char *name() const override { return "Paramètres"; }
+    const char *name() const override { return currentItem < DEVICE_ITEMS ? "Profil" : "Paramètres"; }
     TargetType getTargetType() const { return targetType; }
     bool isHitOrMiss() const { return targetType == TARGET_HIT_OR_MISS; }
     const char *getTargetTypeLabel() const;
@@ -51,11 +52,12 @@ private:
         SESSION_ITEM,
         TARGET_TYPE_ITEM,
         DISTANCE_ITEM,
-        BRIGHTNESS_ITEM,
+        RESET_ALL,
+        DEVICE_ITEMS,
+        BRIGHTNESS_ITEM = DEVICE_ITEMS,
         SCREEN_TIMEOUT_ITEM,
         HAND_ITEM,
         UPDATE_ITEM,
-        RESET_ALL,
         MENU_ITEM_COUNT
     };
 
@@ -74,6 +76,6 @@ private:
     ScoreMode *scoreMode = nullptr;
     HistoryMode *historyMode = nullptr;
 
-    static int itemY(MenuItem item) { return 26 + item * 20; }
+    static int itemY(MenuItem item) { return 28 + item % DEVICE_ITEMS * 32; }
     void drawMenuItem(MenuItem item, const char *label, const String &value);
 };
