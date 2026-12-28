@@ -1,15 +1,16 @@
 #pragma once
 
 #include "mode.h"
-#include "score_history.h"
 #include "score_stats.h"
 
+class HistoryMode;
 class SettingsMode;
 
 class ScoreMode : public Mode
 {
 public:
     void setSettingsMode(SettingsMode *settings);
+    void setHistoryMode(HistoryMode *history);
     void load() override;
     void save() override;
     void draw() override;
@@ -29,9 +30,7 @@ private:
         Score,
         Summary,
         Spread,
-        Ends,
-        History,
-        ConfirmClear
+        Ends
     };
 
     bool isFinished() const;
@@ -43,6 +42,6 @@ private:
     bool arrowInProgress = false;
     View view = View::Score;
     ScoreStats stats;
-    ScoreHistory history;
     SettingsMode *settingsMode = nullptr;
+    HistoryMode *historyMode = nullptr;
 };

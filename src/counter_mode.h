@@ -2,12 +2,14 @@
 
 #include "mode.h"
 
+class HistoryMode;
 class SettingsMode;
 
 class CounterMode : public Mode
 {
 public:
     void setSettingsMode(SettingsMode *settings);
+    void setHistoryMode(HistoryMode *history);
     void load() override;
     void save() override;
     void draw() override;
@@ -22,4 +24,5 @@ public:
 private:
     unsigned int counter = 0;
     SettingsMode *settingsMode = nullptr;
+    HistoryMode *historyMode = nullptr;
 };

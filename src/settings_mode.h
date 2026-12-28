@@ -29,6 +29,7 @@ public:
     TargetType getTargetType() const { return targetType; }
     bool isHitOrMiss() const { return targetType == TARGET_HIT_OR_MISS; }
     const char *getTargetTypeLabel() const;
+    static const char *getTargetTypeLabel(TargetType type);
     unsigned int getMaxScore() const;
     unsigned int getMinScore() const;
     uint16_t getArrowColor(unsigned int score) const;
@@ -64,7 +65,6 @@ private:
     CounterMode *counterMode = nullptr;
     ScoreMode *scoreMode = nullptr;
 
-    static const char *getTargetTypeLabel(TargetType type);
     static int itemY(MenuItem item) { return 27 + item * 25; }
     void drawMenuItem(MenuItem item, const char *label, const String &value);
 };
