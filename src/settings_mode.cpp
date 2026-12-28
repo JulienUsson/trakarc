@@ -4,6 +4,8 @@
 #include "ui.h"
 #include "update.h"
 
+constexpr uint8_t SettingsMode::DISTANCES[];
+
 const char *SettingsMode::getTargetTypeLabel(TargetType type)
 {
     switch (type)
@@ -165,7 +167,7 @@ bool SettingsMode::onPrimaryPress()
         return true;
     case DISTANCE_ITEM:
         scoreMode->reset();
-        distanceLevel = (distanceLevel + 1) % 6;
+        distanceLevel = (distanceLevel + 1) % sizeof(DISTANCES);
         save();
         return true;
     case BRIGHTNESS_ITEM:
@@ -194,6 +196,11 @@ bool SettingsMode::onPrimaryPress()
     }
 }
 
+bool SettingsMode::onPrimaryHoldRepeat()
+{
+    return (currentItem == DISTANCE_ITEM || currentItem == END_SIZE_ITEM) && onPrimaryPress();
+}
+
 void SettingsMode::onEnter()
 {
     currentItem = END_SIZE_ITEM;
@@ -219,8 +226,7 @@ unsigned int SettingsMode::getSessionEnds() const
 
 unsigned int SettingsMode::getDistance() const
 {
-    const unsigned int levels[] = {0, 18, 25, 30, 50, 70};
-    return levels[distanceLevel];
+    return DISTANCES[distanceLevel];
 }
 
 uint8_t SettingsMode::getBrightness() const
