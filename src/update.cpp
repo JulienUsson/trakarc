@@ -94,7 +94,7 @@ static esp_err_t captureLocation(esp_http_client_event_t *event)
     return ESP_OK;
 }
 
-static bool fetchLatestVersion(String &version)
+static bool fetchLatestVersion(String &version, String &errorDetail)
 {
     String location;
     esp_http_client_config_t config = {};
@@ -108,9 +108,11 @@ static bool fetchLatestVersion(String &version)
     config.timeout_ms = 15000;
     esp_http_client_handle_t client = esp_http_client_init(&config);
     const esp_err_t error = esp_http_client_perform(client);
+    const int status = esp_http_client_get_status_code(client);
     esp_http_client_cleanup(client);
-    if (error != ESP_OK || location.isEmpty())
+    if (status != 302 || location.isEmpty())
     {
+        errorDetail = status > 0 ? String("HTTP ") + status : String("Code 0x") + String(error, HEX);
         return false;
     }
     const int tag = location.indexOf("/tag/");
@@ -168,9 +170,10 @@ static void updateOverWifi()
 
     showStatus("Recherche...", firmwareVersion());
     String latest;
-    if (!fetchLatestVersion(latest))
+    String errorDetail;
+    if (!fetchLatestVersion(latest, errorDetail))
     {
-        showResult("Erreur", "GitHub injoignable", RED);
+        showResult("Erreur GitHub", errorDetail.c_str(), RED);
         return;
     }
     if (latest.isEmpty())
