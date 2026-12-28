@@ -71,12 +71,6 @@ USB, il faut au moins 20 % de batterie.
 
 ### Publier une version
 
-```bash
-git tag v1.0.0
-```
-
-```bash
-git push origin v1.0.0
-```
-
-GitHub Actions compile le firmware et le joint à une release, que les appareils trouvent aussitôt.
+Changer le numéro dans le fichier [`VERSION`](VERSION), par exemple `v1.0.2`, et fusionner sur `master`. GitHub
+Actions compile alors le firmware, puis crée le tag et la release, que les appareils trouvent aussitôt. C'est
+faisable depuis un téléphone, avec l'éditeur de GitHub.
