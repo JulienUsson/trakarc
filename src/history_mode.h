@@ -1,0 +1,62 @@
+#pragma once
+
+#include "mode.h"
+
+class SettingsMode;
+
+class HistoryMode : public Mode
+{
+public:
+    void setSettingsMode(const SettingsMode *settings) { settingsMode = settings; }
+    void addCount(unsigned int arrows);
+    void addScore(unsigned int score, unsigned int arrows);
+    void load() override;
+    void save() override;
+    void draw() override;
+    bool onPrimaryPress() override;
+    bool onSecondaryPress() override;
+    bool onSecondaryLongPress() override;
+    void onEnter() override;
+    const char *name() const override { return "Historique"; }
+
+private:
+    struct Session
+    {
+        uint16_t number;
+        uint16_t score;
+        uint16_t arrows;
+        uint16_t target;
+    };
+
+    struct Count
+    {
+        uint16_t number;
+        uint16_t arrows;
+    };
+
+    static const unsigned int MAX_ENTRIES = 30;
+    static const unsigned int TARGETS = 8;
+    static const unsigned int RECORD_MIN_ARROWS = 30;
+    static const unsigned int ROWS = 6;
+    static const int COUNTS_PAGE = -1;
+
+    static bool isBetter(const Session &a, const Session &b);
+    static String average(const Session &session);
+    static int rowY(unsigned int row) { return 90 + row * 22; }
+    unsigned int entryCount(int target) const;
+    void drawSummary(const char *label, const String &value) const;
+    void drawCounts() const;
+    void drawSessions() const;
+    void clearPage();
+
+    Session sessions[MAX_ENTRIES] = {};
+    Session records[TARGETS] = {};
+    Count counts[MAX_ENTRIES] = {};
+    unsigned int sessionCount = 0;
+    unsigned int countCount = 0;
+    unsigned int totalArrows = 0;
+    int page = COUNTS_PAGE;
+    unsigned int firstRow = 0;
+    bool confirmClear = false;
+    const SettingsMode *settingsMode = nullptr;
+};

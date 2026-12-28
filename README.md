@@ -9,16 +9,15 @@ Compteur de flèches et de points pour le tir à l'arc, sur M5StickC Plus2, util
 - **Compteur** : compte les flèches, une par une ou par volée.
 - **Score** : saisit la valeur de chaque flèche et affiche le total et la volée en cours. Blasons classique (10 à 1), trispot
   (10 à 6), campagne (6 à 1) et tout ou rien (1 si touché, 0 sinon). `X` compte pour 0.
+- **Historique** : comptages et séances de score passés.
 - **Paramètres** : taille de volée (2 à 12), séance (libre ou 6, 10, 12, 20 ou 24 volées), blason, luminosité, extinction de l'écran (5, 15, 30 ou 60 s), main, mise à jour, remise à zéro.
 
-Sur l'écran de score, hors saisie d'une flèche, un appui court sur le côté fait défiler quatre pages, puis
+Sur l'écran de score, hors saisie d'une flèche, un appui court sur le côté fait défiler trois pages, puis
 revient au score :
 
 - **Résumé** : moyennes par flèche et par volée, meilleure et dernière volée, flèches manquées.
 - **Répartition** : nombre de flèches par valeur.
 - **Volées** : total des 7 dernières volées, la meilleure en vert, celle en cours en gris.
-- **Historique** : dernières séances sur ce blason (points et moyenne) et meilleure moyenne, comptée à partir de
-  30 flèches. Un appui long sur le côté propose de tout effacer.
 
 Les volées sont découpées selon la taille réglée, jusqu'à 720 flèches par séance.
 
@@ -26,13 +25,23 @@ Les volées sont découpées selon la taille réglée, jusqu'à 720 flèches par
 
 ### Séances
 
-Remettre le score à zéro termine la séance et la range dans l'historique, si elle compte au moins une volée. Les
-30 dernières sont gardées.
-
 Avec un nombre de volées choisi dans « Séance », l'écran affiche la volée en cours sur le total, puis « Séance finie ».
 Un appui court sur le côté affiche alors le résumé.
 
 ![Séance](images/seance.png)
+
+### Historique
+
+Remettre à zéro le compteur ou le score range sa valeur dans l'historique, si elle compte au moins une volée. Le bouton
+de façade passe des comptages aux séances de chaque blason déjà utilisé :
+
+- **Comptages** : nombre de flèches de chacun, et total cumulé.
+- **Blasons** : points et moyenne de chaque séance, et meilleure moyenne, comptée à partir de 30 flèches.
+
+Les 30 derniers comptages et les 30 dernières séances sont gardés. Un appui long sur le côté propose d'effacer la liste
+affichée.
+
+![Historique](images/historique.png)
 
 ### Corriger une flèche
 
@@ -49,6 +58,7 @@ L'appareil se tient USB vers le bas, le pouce sur le bouton de façade, qui est 
 |---|---|---|
 | Compteur | +1, appui long : + une volée | -1, appui long (1,5 s) : remise à zéro |
 | Score | choisir la valeur de la flèche, maintenir pour défiler | en saisie : valider, appui long (1,5 s) : flèche précédente ; sinon : statistiques, appui long : remise à zéro |
+| Historique | liste suivante | entrées plus anciennes, appui long : effacer la liste |
 | Paramètres | changer la valeur | réglage suivant |
 
 Le bouton du côté paume change de mode ; le maintenir 2 s éteint l'appareil.

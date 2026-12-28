@@ -1,10 +1,16 @@
 #include "counter_mode.h"
+#include "history_mode.h"
 #include "settings_mode.h"
 #include "ui.h"
 
 void CounterMode::setSettingsMode(SettingsMode *settings)
 {
     settingsMode = settings;
+}
+
+void CounterMode::setHistoryMode(HistoryMode *history)
+{
+    historyMode = history;
 }
 
 void CounterMode::load()
@@ -69,6 +75,7 @@ bool CounterMode::onSecondaryLongPress()
 
 void CounterMode::reset()
 {
+    historyMode->addCount(counter);
     counter = 0;
     save();
 }

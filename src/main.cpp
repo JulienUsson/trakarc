@@ -1,6 +1,7 @@
 #include <M5StickCPlus2.h>
 #include <Preferences.h>
 #include "counter_mode.h"
+#include "history_mode.h"
 #include "score_mode.h"
 #include "settings_mode.h"
 #include "keys.h"
@@ -15,8 +16,9 @@ const unsigned long long AUTO_OFF_TIMEOUT_US = 1800ULL * 1000000ULL;
 
 CounterMode counterMode;
 ScoreMode scoreMode;
+HistoryMode historyMode;
 SettingsMode settingsMode;
-Mode *modes[] = {&counterMode, &scoreMode, &settingsMode};
+Mode *modes[] = {&counterMode, &scoreMode, &historyMode, &settingsMode};
 const int MODE_COUNT = sizeof(modes) / sizeof(modes[0]);
 int currentModeIndex = 0;
 
@@ -50,6 +52,9 @@ void setup()
     settingsMode.setModes(&counterMode, &scoreMode);
     scoreMode.setSettingsMode(&settingsMode);
     counterMode.setSettingsMode(&settingsMode);
+    historyMode.setSettingsMode(&settingsMode);
+    scoreMode.setHistoryMode(&historyMode);
+    counterMode.setHistoryMode(&historyMode);
     primaryKey.setHoldThresh(modes[currentModeIndex]->getHoldThreshold());
 
     for (int i = 0; i < MODE_COUNT; i++)

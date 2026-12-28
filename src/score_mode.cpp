@@ -1,4 +1,5 @@
 #include "score_mode.h"
+#include "history_mode.h"
 #include "settings_mode.h"
 #include "ui.h"
 
@@ -6,7 +7,11 @@ void ScoreMode::setSettingsMode(SettingsMode *settings)
 {
     settingsMode = settings;
     stats.setSettingsMode(settings);
-    history.setSettingsMode(settings);
+}
+
+void ScoreMode::setHistoryMode(HistoryMode *history)
+{
+    historyMode = history;
 }
 
 const char *ScoreMode::name() const
@@ -19,9 +24,6 @@ const char *ScoreMode::name() const
         return ScoreStats::pageName(ScoreStats::SPREAD);
     case View::Ends:
         return ScoreStats::pageName(ScoreStats::ENDS);
-    case View::History:
-    case View::ConfirmClear:
-        return "Historique";
     default:
         return settingsMode->getTargetTypeLabel();
     }
@@ -56,7 +58,6 @@ void ScoreMode::load()
     arrowCount = prefs.getUInt("arrows", 0);
     prefs.end();
     stats.load(arrowCount);
-    history.load();
 }
 
 void ScoreMode::save()
@@ -80,14 +81,6 @@ void ScoreMode::draw()
         return;
     case View::Ends:
         stats.draw(ScoreStats::ENDS);
-        return;
-    case View::History:
-        history.draw();
-        return;
-    case View::ConfirmClear:
-        drawCentered("Tout effacer ?", 92, Font::Title, COLOR_RED);
-        drawCentered("Côté : effacer", 136, Font::Small, COLOR_TEXT);
-        drawCentered("Milieu : annuler", 160, Font::Small, COLOR_TEXT);
         return;
     default:
         break;
@@ -134,11 +127,6 @@ void ScoreMode::draw()
 
 bool ScoreMode::onPrimaryPress()
 {
-    if (view == View::ConfirmClear)
-    {
-        view = View::History;
-        return true;
-    }
     if (view != View::Score)
     {
         view = View::Score;
@@ -204,13 +192,6 @@ bool ScoreMode::onSecondaryPress()
     case View::Spread:
         view = View::Ends;
         break;
-    case View::Ends:
-        view = View::History;
-        break;
-    case View::ConfirmClear:
-        history.clear();
-        view = View::History;
-        break;
     default:
         view = View::Score;
         break;
@@ -223,11 +204,6 @@ bool ScoreMode::onSecondaryLongPress()
     if (arrowInProgress)
     {
         return undoLastArrow();
-    }
-    if (view == View::History)
-    {
-        view = View::ConfirmClear;
-        return true;
     }
     if (view == View::Score && arrowCount > 0)
     {
@@ -251,10 +227,7 @@ void ScoreMode::onEnter()
 
 void ScoreMode::reset()
 {
-    if (arrowCount >= settingsMode->getEndSize())
-    {
-        history.add(totalScore, arrowCount);
-    }
+    historyMode->addScore(totalScore, arrowCount);
     view = View::Score;
     stats.clear();
     totalScore = 0;
