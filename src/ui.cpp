@@ -19,6 +19,17 @@ void setupUi()
     }
 }
 
+String formatAverage(unsigned int total, unsigned int count)
+{
+    const unsigned int tenths = (total * 10 + count / 2) / count;
+    return String(tenths / 10) + "," + String(tenths % 10);
+}
+
+String formatPercent(unsigned int value, unsigned int total)
+{
+    return String((value * 100 + total / 2) / total) + " %";
+}
+
 LovyanGFX &gfx()
 {
     if (drawingFrame)
@@ -97,9 +108,10 @@ void drawBar(int y, unsigned int value, unsigned int total, uint16_t color)
     }
 }
 
-void drawEnd(int y, unsigned int end, unsigned int shot, unsigned int endSize, bool shooting)
+void drawEnd(int y, unsigned int end, unsigned int shot, unsigned int endSize, unsigned int ends, bool shooting)
 {
-    drawCentered(String("Volée ") + (end + 1), y, Font::Small, COLOR_ACCENT);
+    const String total = ends > 0 ? String("/") + ends : String("");
+    drawCentered(String("Volée ") + (end + 1) + total, y, Font::Small, COLOR_ACCENT);
     const int spacing = min(18, 120 / (int)endSize);
     for (unsigned int i = 0; i < endSize; i++)
     {

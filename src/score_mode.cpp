@@ -6,15 +6,56 @@ void ScoreMode::setSettingsMode(SettingsMode *settings)
 {
     settingsMode = settings;
     stats.setSettingsMode(settings);
+    history.setSettingsMode(settings);
 }
 
 const char *ScoreMode::name() const
 {
-    if (statsPage >= 0)
+    switch (view)
     {
-        return ScoreStats::pageName((ScoreStats::Page)statsPage);
+    case View::Export:
+        return "Export";
+    case View::Summary:
+        return ScoreStats::pageName(ScoreStats::SUMMARY);
+    case View::Spread:
+        return ScoreStats::pageName(ScoreStats::SPREAD);
+    case View::Ends:
+        return ScoreStats::pageName(ScoreStats::ENDS);
+    case View::History:
+    case View::ConfirmClear:
+        return "Historique";
+    default:
+        return settingsMode->getTargetTypeLabel();
     }
-    return settingsMode->getTargetTypeLabel();
+}
+
+bool ScoreMode::isFinished() const
+{
+    const unsigned int ends = settingsMode->getSessionEnds();
+    return ends > 0 && arrowCount >= ends * settingsMode->getEndSize();
+}
+
+bool ScoreMode::undoLastArrow()
+{
+    const int value = stats.removeLast();
+    if (value < 0)
+    {
+        return false;
+    }
+    totalScore -= value;
+    arrowCount--;
+    currentArrow = value;
+    arrowInProgress = true;
+    save();
+    return true;
+}
+
+void ScoreMode::drawExport() const
+{
+    gfx().fillRect(0, 28, SCREEN_WIDTH, 137, WHITE);
+    gfx().qrcode(stats.exportText().c_str(), 3, 32, 129, 3, false);
+    drawCentered("À scanner avec", 184, Font::Small, COLOR_TEXT);
+    drawCentered("le téléphone", 204, Font::Small, COLOR_TEXT);
 }
 
 void ScoreMode::load()
@@ -25,6 +66,7 @@ void ScoreMode::load()
     arrowCount = prefs.getUInt("arrows", 0);
     prefs.end();
     stats.load(arrowCount);
+    history.load();
 }
 
 void ScoreMode::save()
@@ -38,25 +80,54 @@ void ScoreMode::save()
 
 void ScoreMode::draw()
 {
-    if (statsPage >= 0)
+    switch (view)
     {
-        stats.draw((ScoreStats::Page)statsPage);
+    case View::Export:
+        drawExport();
         return;
+    case View::Summary:
+        stats.draw(ScoreStats::SUMMARY);
+        return;
+    case View::Spread:
+        stats.draw(ScoreStats::SPREAD);
+        return;
+    case View::Ends:
+        stats.draw(ScoreStats::ENDS);
+        return;
+    case View::History:
+        history.draw();
+        return;
+    case View::ConfirmClear:
+        drawCentered("Tout effacer ?", 92, Font::Title, COLOR_RED);
+        drawCentered("Côté : effacer", 136, Font::Small, COLOR_TEXT);
+        drawCentered("Milieu : annuler", 160, Font::Small, COLOR_TEXT);
+        return;
+    default:
+        break;
     }
 
     const unsigned int endSize = settingsMode->getEndSize();
+    const unsigned int ends = settingsMode->getSessionEnds();
     if (arrowInProgress)
     {
         const String arrow = currentArrow == 0 && !settingsMode->isHitOrMiss() ? String("X") : String(currentArrow);
         drawArrowDisc(arrow, 82, 52, settingsMode->getArrowColor(currentArrow));
-        drawEnd(149, arrowCount / endSize, arrowCount % endSize, endSize, true);
+        drawEnd(149, arrowCount / endSize, arrowCount % endSize, endSize, ends, true);
         drawCentered(String("Total ") + totalScore, 192, Font::Title, COLOR_TEXT);
         drawCentered("Côté : valider", 215, Font::Small, COLOR_MUTED);
         return;
     }
 
     const unsigned int end = arrowCount == 0 ? 0 : (arrowCount - 1) / endSize;
-    drawEnd(138, end, arrowCount - end * endSize, endSize, false);
+    if (isFinished())
+    {
+        drawCentered("Séance finie", 140, Font::Small, COLOR_GREEN);
+        drawCentered(stats.isComplete() ? "Côté : export" : "Côté : bilan", 158, Font::Small, COLOR_MUTED);
+    }
+    else
+    {
+        drawEnd(138, end, arrowCount - end * endSize, endSize, ends, false);
+    }
 
     if (settingsMode->isHitOrMiss())
     {
@@ -76,7 +147,24 @@ void ScoreMode::draw()
 
 bool ScoreMode::onPrimaryPress()
 {
-    statsPage = -1;
+    if (view == View::ConfirmClear)
+    {
+        view = View::History;
+        return true;
+    }
+    if (view != View::Score)
+    {
+        view = View::Score;
+        if (isFinished())
+        {
+            return true;
+        }
+    }
+    if (isFinished() && !arrowInProgress)
+    {
+        return undoLastArrow();
+    }
+
     unsigned int maxScore = settingsMode->getMaxScore();
     unsigned int minScore = settingsMode->getMinScore();
 
@@ -103,7 +191,7 @@ bool ScoreMode::onPrimaryPress()
 
 bool ScoreMode::onPrimaryHoldRepeat()
 {
-    return onPrimaryPress();
+    return (arrowInProgress || (view == View::Score && !isFinished())) && onPrimaryPress();
 }
 
 bool ScoreMode::onSecondaryPress()
@@ -118,13 +206,46 @@ bool ScoreMode::onSecondaryPress()
         save();
         return true;
     }
-    statsPage = statsPage + 1 < ScoreStats::PAGE_COUNT ? statsPage + 1 : -1;
+    switch (view)
+    {
+    case View::Score:
+        view = isFinished() && stats.isComplete() ? View::Export : View::Summary;
+        break;
+    case View::Export:
+        view = View::Summary;
+        break;
+    case View::Summary:
+        view = View::Spread;
+        break;
+    case View::Spread:
+        view = View::Ends;
+        break;
+    case View::Ends:
+        view = View::History;
+        break;
+    case View::ConfirmClear:
+        history.clear();
+        view = View::History;
+        break;
+    default:
+        view = View::Score;
+        break;
+    }
     return true;
 }
 
 bool ScoreMode::onSecondaryLongPress()
 {
-    if (statsPage < 0 && !arrowInProgress && arrowCount > 0)
+    if (arrowInProgress)
+    {
+        return undoLastArrow();
+    }
+    if (view == View::History)
+    {
+        view = View::ConfirmClear;
+        return true;
+    }
+    if (view == View::Score && arrowCount > 0)
     {
         reset();
         return true;
@@ -132,16 +253,25 @@ bool ScoreMode::onSecondaryLongPress()
     return false;
 }
 
+void ScoreMode::onWakeUp()
+{
+    view = View::Score;
+}
+
 void ScoreMode::onEnter()
 {
-    statsPage = -1;
+    view = View::Score;
     currentArrow = 0;
     arrowInProgress = false;
 }
 
 void ScoreMode::reset()
 {
-    statsPage = -1;
+    if (arrowCount >= settingsMode->getEndSize())
+    {
+        history.add(totalScore, arrowCount);
+    }
+    view = View::Score;
     stats.clear();
     totalScore = 0;
     arrowCount = 0;

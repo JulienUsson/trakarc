@@ -2,17 +2,6 @@
 #include "settings_mode.h"
 #include "ui.h"
 
-static String decimal(unsigned int total, unsigned int divisor)
-{
-    const unsigned int tenths = (total * 10 + divisor / 2) / divisor;
-    return String(tenths / 10) + "," + String(tenths % 10);
-}
-
-static String percent(unsigned int value, unsigned int total)
-{
-    return String((value * 100 + total / 2) / total) + " %";
-}
-
 const char *ScoreStats::pageName(Page page)
 {
     switch (page)
@@ -43,10 +32,32 @@ void ScoreStats::add(unsigned int value)
         return;
     }
     arrows[count++] = value;
+    save();
+}
 
+int ScoreStats::removeLast()
+{
+    if (!complete || count == 0)
+    {
+        return -1;
+    }
+    const int value = arrows[--count];
+    save();
+    return value;
+}
+
+void ScoreStats::save() const
+{
     Preferences prefs;
     prefs.begin("stats", false);
-    prefs.putBytes("arrows", arrows, count);
+    if (count == 0)
+    {
+        prefs.clear();
+    }
+    else
+    {
+        prefs.putBytes("arrows", arrows, count);
+    }
     prefs.end();
 }
 
@@ -54,11 +65,52 @@ void ScoreStats::clear()
 {
     count = 0;
     complete = true;
+    save();
+}
 
-    Preferences prefs;
-    prefs.begin("stats", false);
-    prefs.clear();
-    prefs.end();
+String ScoreStats::exportEnds(bool arrowValues, bool totals) const
+{
+    const unsigned int endSize = settingsMode->getEndSize();
+    String text;
+    for (unsigned int start = 0; start < count; start += endSize)
+    {
+        for (unsigned int i = start; arrowValues && i < count && i < start + endSize; i++)
+        {
+            text += i == start ? "" : "-";
+            text += arrows[i] == 0 && !settingsMode->isHitOrMiss() ? String("X") : String(arrows[i]);
+        }
+        if (totals)
+        {
+            text += arrowValues ? ":" : "";
+            text += String(endTotal(start / endSize));
+        }
+        text += arrowValues ? "%0A" : "-";
+    }
+    return text;
+}
+
+String ScoreStats::exportText() const
+{
+    unsigned int total = 0;
+    for (unsigned int i = 0; i < count; i++)
+    {
+        total += arrows[i];
+    }
+    String header = "mailto:?subject=Trakarc%20";
+    for (const char *c = settingsMode->getTargetTypeLabel(); *c; c++)
+    {
+        header += *c == ' ' ? String("%20") : String(*c);
+    }
+    header += "&body=";
+    header += String(total) + "/" + String(count * settingsMode->getMaxScore()) + "%0A";
+
+    const String detailed = header + exportEnds(true, true);
+    if (detailed.length() <= MAX_EXPORT_LENGTH)
+    {
+        return detailed;
+    }
+    const String arrowsOnly = header + exportEnds(true, false);
+    return arrowsOnly.length() <= MAX_EXPORT_LENGTH ? arrowsOnly : header + exportEnds(false, true);
 }
 
 unsigned int ScoreStats::endTotal(unsigned int end) const
@@ -124,15 +176,15 @@ void ScoreStats::drawSummary() const
 
     if (settingsMode->isHitOrMiss())
     {
-        drawRow(0, "Réussite", percent(total, count));
+        drawRow(0, "Réussite", formatPercent(total, count));
         drawRow(1, "Série max", String(longestStreak));
     }
     else
     {
-        drawRow(0, "Moy. flèche", decimal(total, count));
-        drawRow(1, (String("Flèches à ") + maxScore).c_str(), percent(best, count));
+        drawRow(0, "Moy. flèche", formatAverage(total, count));
+        drawRow(1, (String("Flèches à ") + maxScore).c_str(), formatPercent(best, count));
     }
-    drawRow(2, "Moy. volée", endCount ? decimal(endsTotal, endCount) : String("-"));
+    drawRow(2, "Moy. volée", endCount ? formatAverage(endsTotal, endCount) : String("-"));
     drawRow(3, "Meilleure", endCount ? String(bestEnd) : String("-"));
     drawRow(4, "Dernière", endCount ? String(endTotal(endCount - 1)) : String("-"));
     drawRow(5, "Manquées", String(missed));
