@@ -100,6 +100,7 @@ void loop()
         {
             drawScreen();
         }
+        lastActivity = millis();
     }
 
     if (primaryKey.wasHold())

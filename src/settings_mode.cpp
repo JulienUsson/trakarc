@@ -2,6 +2,7 @@
 #include "counter_mode.h"
 #include "score_mode.h"
 #include "ui.h"
+#include "update.h"
 
 const char *SettingsMode::getTargetTypeLabel(TargetType type)
 {
@@ -123,11 +124,12 @@ void SettingsMode::drawMenuItem(int y, MenuItem item, const char *label, const S
 
 void SettingsMode::draw()
 {
-    drawMenuItem(28, RESET_ALL, "Reinitialiser", "");
-    drawMenuItem(66, TARGET_TYPE_ITEM, "Blason", getTargetTypeLabel(targetType));
-    drawMenuItem(104, END_SIZE_ITEM, "Volee", String(endSize));
-    drawMenuItem(142, BRIGHTNESS_ITEM, "Luminosite", String(brightnessLevel + 1));
-    drawMenuItem(180, HAND_ITEM, "Main", leftHanded ? "gauche" : "droite");
+    drawMenuItem(24, RESET_ALL, "Reinitialiser", "");
+    drawMenuItem(59, TARGET_TYPE_ITEM, "Blason", getTargetTypeLabel(targetType));
+    drawMenuItem(94, END_SIZE_ITEM, "Volee", String(endSize));
+    drawMenuItem(129, BRIGHTNESS_ITEM, "Luminosite", String(brightnessLevel + 1));
+    drawMenuItem(164, HAND_ITEM, "Main", leftHanded ? "gauche" : "droite");
+    drawMenuItem(199, UPDATE_ITEM, "Mise a jour", firmwareVersion());
 }
 
 bool SettingsMode::onPrimaryPress()
@@ -153,6 +155,9 @@ bool SettingsMode::onPrimaryPress()
     case HAND_ITEM:
         leftHanded = !leftHanded;
         save();
+        return true;
+    case UPDATE_ITEM:
+        runUpdate();
         return true;
     case RESET_ALL:
         counterMode->reset();
