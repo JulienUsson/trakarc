@@ -1,5 +1,7 @@
 #include "settings_mode.h"
 #include "counter_mode.h"
+#include "history_mode.h"
+#include "profile.h"
 #include "score_mode.h"
 #include "ui.h"
 #include "update.h"
@@ -87,23 +89,27 @@ uint16_t SettingsMode::getArrowColor(unsigned int score) const
     }
 }
 
-void SettingsMode::setModes(CounterMode *counter, ScoreMode *score)
+void SettingsMode::setModes(CounterMode *counter, ScoreMode *score, HistoryMode *history)
 {
     counterMode = counter;
     scoreMode = score;
+    historyMode = history;
 }
 
 void SettingsMode::load()
 {
     Preferences prefs;
     prefs.begin("settings", true);
+    brightnessLevel = prefs.getUInt("bright", 2);
+    screenTimeoutLevel = prefs.getUInt("screenOff", 0);
+    leftHanded = prefs.getBool("leftHand", false);
+    prefs.end();
+
+    prefs.begin(profileStorage("settings").c_str(), true);
     targetType = (TargetType)prefs.getUInt("target", TARGET_CLASSIQUE);
     sessionLevel = prefs.getUInt("session", 0);
     distanceLevel = prefs.getUInt("distance", 0);
     endSize = prefs.getUInt("endSize", 6);
-    brightnessLevel = prefs.getUInt("bright", 2);
-    screenTimeoutLevel = prefs.getUInt("screenOff", 0);
-    leftHanded = prefs.getBool("leftHand", false);
     prefs.end();
 }
 
@@ -111,13 +117,16 @@ void SettingsMode::save()
 {
     Preferences prefs;
     prefs.begin("settings", false);
+    prefs.putUInt("bright", brightnessLevel);
+    prefs.putUInt("screenOff", screenTimeoutLevel);
+    prefs.putBool("leftHand", leftHanded);
+    prefs.end();
+
+    prefs.begin(profileStorage("settings").c_str(), false);
     prefs.putUInt("target", targetType);
     prefs.putUInt("session", sessionLevel);
     prefs.putUInt("distance", distanceLevel);
     prefs.putUInt("endSize", endSize);
-    prefs.putUInt("bright", brightnessLevel);
-    prefs.putUInt("screenOff", screenTimeoutLevel);
-    prefs.putBool("leftHand", leftHanded);
     prefs.end();
 }
 
@@ -125,18 +134,19 @@ void SettingsMode::drawMenuItem(MenuItem item, const char *label, const String &
 {
     const bool selected = currentItem == item;
     const int y = itemY(item);
-    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 20, 6, selected ? COLOR_ACCENT : COLOR_SURFACE);
-    drawText(label, 12, y + 10, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
-    drawText(value, SCREEN_WIDTH - 12, y + 10, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
+    gfx().fillSmoothRoundRect(5, y, SCREEN_WIDTH - 10, 18, 6, selected ? COLOR_ACCENT : COLOR_SURFACE);
+    drawText(label, 12, y + 9, Font::Small, selected ? COLOR_BACKGROUND : COLOR_MUTED, middle_left);
+    drawText(value, SCREEN_WIDTH - 12, y + 9, Font::Small, selected ? COLOR_BACKGROUND : COLOR_TEXT, middle_right);
 }
 
 void SettingsMode::draw()
 {
+    drawMenuItem(PROFILE_ITEM, "Profil", String(currentProfile() + 1));
     drawMenuItem(END_SIZE_ITEM, "Volée", String(endSize));
     const unsigned int ends = getSessionEnds();
     drawMenuItem(SESSION_ITEM, "Séance", ends ? String(ends) + " x " + String(endSize) : String("Libre"));
     drawMenuItem(TARGET_TYPE_ITEM, "", getTargetTypeLabel(targetType));
-    drawTarget(22, itemY(TARGET_TYPE_ITEM) + 10, 8);
+    drawTarget(22, itemY(TARGET_TYPE_ITEM) + 9, 7);
     const unsigned int distance = getDistance();
     drawMenuItem(DISTANCE_ITEM, "Distance", distance ? String(distance) + " m" : String("Aucune"));
     drawMenuItem(BRIGHTNESS_ITEM, "Luminosité", String(brightnessLevel + 1));
@@ -150,6 +160,13 @@ bool SettingsMode::onPrimaryPress()
 {
     switch (currentItem)
     {
+    case PROFILE_ITEM:
+        selectProfile(currentProfile() + 1);
+        load();
+        counterMode->load();
+        scoreMode->load();
+        historyMode->load();
+        return true;
     case TARGET_TYPE_ITEM:
         scoreMode->reset();
         targetType = (TargetType)((targetType + 1) % TARGET_TYPE_COUNT);
@@ -203,7 +220,7 @@ bool SettingsMode::onPrimaryHoldRepeat()
 
 void SettingsMode::onEnter()
 {
-    currentItem = END_SIZE_ITEM;
+    currentItem = PROFILE_ITEM;
     resetDone = false;
 }
 

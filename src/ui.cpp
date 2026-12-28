@@ -161,6 +161,14 @@ void drawPages(int current, int count)
     }
 }
 
+void drawProfile(unsigned int profile)
+{
+    if (profile > 0)
+    {
+        drawText(String("P") + (profile + 1), 8, 233, Font::Small, COLOR_ACCENT, middle_left);
+    }
+}
+
 void drawStatus(const char *title, const char *detail, uint16_t color)
 {
     Frame frame;

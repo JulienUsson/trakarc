@@ -1,4 +1,5 @@
 #include "score_stats.h"
+#include "profile.h"
 #include "settings_mode.h"
 #include "ui.h"
 
@@ -18,7 +19,7 @@ const char *ScoreStats::pageName(Page page)
 void ScoreStats::load(unsigned int arrowCount)
 {
     Preferences prefs;
-    prefs.begin("stats", true);
+    prefs.begin(profileStorage("stats").c_str(), true);
     count = prefs.getBytesLength("arrows") > 0 ? prefs.getBytes("arrows", arrows, MAX_ARROWS) : 0;
     prefs.end();
     complete = count == arrowCount;
@@ -49,7 +50,7 @@ int ScoreStats::removeLast()
 void ScoreStats::save() const
 {
     Preferences prefs;
-    prefs.begin("stats", false);
+    prefs.begin(profileStorage("stats").c_str(), false);
     if (count == 0)
     {
         prefs.clear();

@@ -1,5 +1,6 @@
 #include "history_mode.h"
 #include "calendar.h"
+#include "profile.h"
 #include "settings_mode.h"
 #include "ui.h"
 #include <algorithm>
@@ -38,11 +39,12 @@ static unsigned int loadEntries(Preferences &prefs, const char *key, T (&entries
 void HistoryMode::load()
 {
     Preferences prefs;
-    prefs.begin("history", true);
+    prefs.begin(profileStorage("history").c_str(), true);
     sessionCount = loadEntries(prefs, "scores", sessions);
     countCount = loadEntries(prefs, "tallies", counts);
     recordCount = loadEntries(prefs, "bests", records);
     loadUndated(prefs);
+    page = COUNTS_PAGE;
     totalArrows = prefs.getUInt("total", 0);
     prefs.end();
 }
@@ -78,7 +80,7 @@ void HistoryMode::loadUndated(Preferences &prefs)
 void HistoryMode::save()
 {
     Preferences prefs;
-    prefs.begin("history", false);
+    prefs.begin(profileStorage("history").c_str(), false);
     saveEntries(prefs, "scores", sessions, sessionCount);
     saveEntries(prefs, "tallies", counts, countCount);
     saveEntries(prefs, "bests", records, recordCount);
